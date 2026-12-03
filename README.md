@@ -89,4 +89,5 @@ evidence/       PR / Issue 协作记录截图
 ## 协作与开源
 
 - PR / Issue 记录见 [`evidence/`](evidence/)。
+- 三份核查报告的扣分点与本次改动逐条对照见 [`docs/修改对照说明.md`](docs/修改对照说明.md)。
 - 许可：MIT，见 [`LICENSE`](LICENSE)。
