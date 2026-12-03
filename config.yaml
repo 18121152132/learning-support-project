@@ -1,0 +1,180 @@
+# 学习支持与辅导协作智能体系统 · 唯一配置文件
+# 说明：密钥与模型地址只允许出现在本文件，代码中不写死任何地址或密钥
+# 说明：本文件仅支持「键: 值」「键:」「键: [a, b]」三种写法，注释必须独占一行
+service:
+  name: 学习支持与辅导协作智能体系统
+  host: 127.0.0.1
+  port: 8765
+  config_version: pilot-v1
+  common_actions: [health, run_cycle, view_tickets, view_audit, view_status, view_repair_queue]
+runtime:
+  # 最低 Python 版本，启动时校验，不满足直接拒启
+  python_min_major: 3
+  python_min_minor: 11
+asgi:
+  # ASGI 服务器参数，全部由本文件提供，代码不内置端口/日志级别
+  server: uvicorn
+  log_level: warning
+  access_log: false
+  lifespan: off
+api:
+  # 对外接口路由前缀与健康检查路径
+  prefix: /api/v1
+  health_path: /health
+harness:
+  # 智能体运行壳：逐用例隔离状态，回放结果写入报告文件
+  enabled: true
+  isolate_cases: true
+  fail_fast: false
+  max_cases: 50
+  report_path: data/state/harness_report.json
+  default_actor: 林亦舟
+  default_role: 林亦舟
+knowledge:
+  # 知识库/知识图谱：本地 JSON 图，零图数据库、零向量库、零外部中间件
+  version: kg-v1
+  sources: [discovery-report.csv]
+  flow_steps: [学习记录采集, 支持需求识别, 助教联系, 辅导安排, 反馈, 复盘]
+  flow_owners: [秦芮, 林亦舟, 林亦舟, 唐映秋, 叶书, 顾明岚]
+  source_documents: [业务挖掘报告, 现场调研报告, discovery-report.json, discovery-report.md, discovery-report.csv, 四份可核对资料, 现状流程图]
+  max_query_results: 20
+  # 关键配置：知识库规则引用严禁充当学生实际行为证据（f40）
+  forbid_as_behavior_evidence: true
+  # ③ RAG 检索增强：本地词袋检索，零向量库、零外部中间件；检索结果只作规则解释上下文
+  rag:
+    enabled: true
+    top_k: 5
+    chunk_chars: 160
+  # ③ LLM Wiki：由图谱生成结构化 Wiki 条目，供人工查阅，不改业务事实
+  wiki:
+    enabled: true
+    version: wiki-v1
+paths:
+  sources_dir: data/sources
+  state_dir: data/state
+  events_log: data/state/events.jsonl
+  audit_log: data/state/audit.jsonl
+  repair_queue: data/state/repair_queue.jsonl
+  snapshot: data/state/snapshot.json
+  knowledge_sources: data/knowledge/sources
+  knowledge_graph: data/knowledge/graph.json
+  knowledge_wiki: data/knowledge/wiki.json
+  prompt_template: data/prompts/suggestion.txt
+  saas_store: data/state/saas.json
+model:
+  # 是否调用本地模型；false 时用离线规则建议，保证无模型环境也能跑通
+  enabled: false
+  # 本地部署 provider：ollama；代码按 provider 分发，不内置任何厂商地址
+  provider: ollama
+  # 模型地址由部署方填写，代码只读本字段，不内置任何地址
+  base_url: http://127.0.0.1:11434/api/generate
+  # 本地模型名称由部署方填写，代码只读本字段
+  model_name: qwen3.5:4b
+  # 本地服务健康探测地址也由配置提供，代码不拼厂商路径
+  health_url: http://127.0.0.1:11434/api/tags
+  # 密钥环境变量名；本地部署无需密钥，api_key_required=false 时不读取
+  api_key_env: LSA_MODEL_API_KEY
+  api_key_required: false
+  timeout_seconds: 60
+  temperature: 0
+  max_tokens: 128
+  # 关闭思考过程输出：思考型模型会把 token 全用在 thinking 字段导致正文为空
+  think: false
+  # 模型失败时是否允许显式标注的离线规则降级；false 表示直接报错，绝不静默冒充模型输出
+  offline_fallback: false
+pilot:
+  # 试点范围：两个班级、一个助教小组，超出范围须走审批
+  classes: [CLASS-A, CLASS-B]
+  team: TA-GROUP-1
+  baseline_weeks: 2
+  miss_rate_target: 0.02
+  paused: false
+identify:
+  # 连续求助合并窗口，窗口长度待业务口径确认后调整
+  repeat_window_hours: 24
+  merge_keys: [student_id, topic]
+handoff:
+  # 交接单五要素，缺一项都不算完成
+  five_fields: [biz_id, current_version, status, unresolved, assignee]
+  timeout_hours: 8
+  escalate_to: 顾明岚
+security:
+  # 禁止用于判断学生能力的敏感属性，出现即拦截
+  sensitive_attributes: [gender, age, ethnicity, religion, health, disability, family_income, phone, id_card, password]
+  # 模型输出文本层面的禁止判断词；规则文本为人工审定，只对模型输出做该检查
+  banned_text_terms: [年龄, 性别, 民族, 宗教, 残疾, 家庭收入, 能力不足, 智力低下]
+  # 禁止自动输出的定性/评分/处分字段
+  banned_outputs: [score, grade, discipline, ability_label, level_label, understanding_label, mastered]
+  require_behavior_evidence: true
+  evidence_fields: [source_ref, event_time, channel]
+  # 禁止自动执行、必须人工确认或签核的动作
+  forbidden_auto_actions: [contact_student, auto_score, auto_grade, auto_discipline, external_commitment, asset_change, professional_signoff]
+  # 触发即暂停试点的停止条件
+  stop_conditions: [sensitive_attribute_used, no_behavior_evidence, auto_scoring_attempt, version_conflict, source_unavailable]
+  quality_required_fields: [biz_id, event_time, current_version]
+  dirty_event_types: [assignment_resubmit, assignment_withdraw]
+  rule_versions: [pilot-v1, pilot-v2]
+roles:
+  # 六角色权限来自访谈事实，deny 优先于 allow，未列出动作默认拒绝
+  顾明岚:
+    allow: [approve_pilot_scope, assign_improvement_owner, review_retrospective, accept_escalation, resume_pilot]
+    deny: [decide_system_change, decide_data_interface, decide_audit_rule, extra_budget, professional_signoff]
+  林亦舟:
+    allow: [classify_transfer, pause_bad_suggestion, confirm_contact, contact_student, confirm_handoff]
+    deny: [change_rule, auto_score, professional_signoff]
+  唐映秋:
+    allow: [organize_handoff, start_review, assign_handler, confirm_handoff, confirm_contact, contact_student]
+    deny: [professional_signoff, approve_beyond_scope, merge_rule_versions]
+  秦芮:
+    allow: [read_learning_events, validate_data_quality, handle_repair_queue, handle_outage]
+    deny: [auto_grade, auto_discipline, write_unapproved_action]
+  傅景:
+    allow: [professional_signoff, judge_stop_condition, review_audit, pause_pilot, resume_pilot, approve_rule_version]
+    deny: [store_password, store_unnecessary_pii]
+  叶书:
+    allow: [accept_dispute, collect_misjudgement, join_acceptance]
+    deny: [promise_compensation, auto_score]
+signoffs:
+  professional_signoff: 傅景
+  stop_condition_judge: 傅景
+  pilot_retrospective: 顾明岚
+  contact_student: [林亦舟, 唐映秋]
+  handoff_receiver: 唐映秋
+  rule_conflict_judge: 傅景
+escalation:
+  timeout_role: 顾明岚
+  data_repair_owner: 秦芮
+  service_feedback: 叶书
+# ④ SaaS 权限：多租户 + 管理员 + 分层用户；业务红线仍由 roles/security 六角色矩阵控制，本层只加租户隔离与管理动作
+saas:
+  enabled: true
+  platform_admin: 顾明岚
+  user_tiers: [super_admin, tenant_admin, member, viewer]
+  tier_rank: [3, 2, 1, 0]
+  admin_actions: [tenant.create, tenant.list, user.assign, user.remove, user.list, user.tier_change]
+  tenants:
+    T-BEICHEN:
+      name: 北辰在线学院
+      admin: 顾明岚
+    T-DEMO:
+      name: 演示租户
+      admin: 傅景
+  users:
+    顾明岚:
+      tenant: T-BEICHEN
+      tier: tenant_admin
+    傅景:
+      tenant: T-BEICHEN
+      tier: super_admin
+    林亦舟:
+      tenant: T-BEICHEN
+      tier: member
+    唐映秋:
+      tenant: T-BEICHEN
+      tier: member
+    秦芮:
+      tenant: T-DEMO
+      tier: member
+    叶书:
+      tenant: T-DEMO
+      tier: viewer

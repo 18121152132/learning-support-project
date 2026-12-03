@@ -1,0 +1,5 @@
+# 最小依赖：仅用户指定的 FastAPI 与其 ASGI 服务器，Python 3.11+
+# 安装：python -m pip install -r requirements.txt
+# 其余模块（配置解析、存储、审计、harness）全部只用 Python 标准库
+fastapi>=0.110,<1.0
+uvicorn>=0.27,<1.0

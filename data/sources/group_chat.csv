@@ -1,0 +1,4 @@
+﻿biz_id,student_id,topic,event_time,source_ref,channel,current_version,event_type,text
+HELP-241028-072,STU-001,作业二思路,2026-10-28T09:10:00,GC-001,group_chat,pilot-v1,help_request,老师这题还是不会
+HELP-241028-073,STU-001,作业二思路,2026-10-28T11:40:00,GC-002,group_chat,pilot-v1,help_request,又卡住了能再讲一遍吗
+HELP-241028-080,STU-002,直播回放,2026-10-28T14:00:00,GC-003,group_chat,pilot-v1,help_request,回放没声音

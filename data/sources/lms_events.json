@@ -1,0 +1,46 @@
+[
+  {
+    "biz_id": "LMS-241028-001",
+    "student_id": "STU-004",
+    "topic": "视频理解",
+    "event_time": "2026-10-28T08:00:00",
+    "source_ref": "LMS-001",
+    "channel": "lms",
+    "current_version": "pilot-v1",
+    "event_type": "playback_high",
+    "text": "播放时长 120 分钟，仅作行为信号，不等于已理解"
+  },
+  {
+    "biz_id": "LMS-241028-002",
+    "student_id": "STU-005",
+    "topic": "作业提交",
+    "event_time": "2026-10-28T08:30:00",
+    "source_ref": "LMS-002",
+    "channel": "lms",
+    "current_version": "pilot-v1",
+    "event_type": "assignment_resubmit",
+    "text": "作业补交，缺统一业务编号，不进自动推荐样本"
+  },
+  {
+    "biz_id": "LMS-241028-003",
+    "student_id": "STU-006",
+    "topic": "作业提交",
+    "event_time": "2026-10-28T08:40:00",
+    "source_ref": "LMS-003",
+    "channel": "lms",
+    "current_version": "pilot-v1",
+    "event_type": "assignment_withdraw",
+    "text": "作业撤回，缺统一业务编号，不进自动推荐样本"
+  },
+  {
+    "biz_id": "LMS-241028-004",
+    "student_id": "STU-007",
+    "topic": "缺字段",
+    "event_time": "",
+    "source_ref": "LMS-004",
+    "channel": "lms",
+    "current_version": "pilot-v1",
+    "event_type": "help_request",
+    "text": "缺事件时间，应由质量校验拦下"
+  }
+]

@@ -1,0 +1,900 @@
+{
+  "version": "wiki-v1",
+  "generated_at": "2026-11-19T05:40:51+00:00",
+  "source_graph": "kg-v1",
+  "forbid_as_behavior_evidence": true,
+  "entries": [
+    {
+      "title": "顾明岚",
+      "node_id": "ROLE:顾明岚",
+      "kind": "role",
+      "sections": {
+        "定义": "顾明岚",
+        "事实要点": "",
+        "来源": "config.yaml#roles",
+        "关联": "← owned_by 复盘；← owned_by 权限与签核边界需在试点前定清，课程运营员不得代签；← owned_by 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议；← owned_by 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    },
+    {
+      "title": "林亦舟",
+      "node_id": "ROLE:林亦舟",
+      "kind": "role",
+      "sections": {
+        "定义": "林亦舟",
+        "事实要点": "",
+        "来源": "config.yaml#roles",
+        "关联": "← owned_by 助教联系；← owned_by 支持需求识别；← owned_by 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议"
+      }
+    },
+    {
+      "title": "唐映秋",
+      "node_id": "ROLE:唐映秋",
+      "kind": "role",
+      "sections": {
+        "定义": "唐映秋",
+        "事实要点": "",
+        "来源": "config.yaml#roles",
+        "关联": "← owned_by 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断；← owned_by 辅导安排"
+      }
+    },
+    {
+      "title": "秦芮",
+      "node_id": "ROLE:秦芮",
+      "kind": "role",
+      "sections": {
+        "定义": "秦芮",
+        "事实要点": "",
+        "来源": "config.yaml#roles",
+        "关联": "← owned_by 学习记录采集；← owned_by 数据口径与接口能力不足，自动推荐样本须先过质量校验"
+      }
+    },
+    {
+      "title": "傅景",
+      "node_id": "ROLE:傅景",
+      "kind": "role",
+      "sections": {
+        "定义": "傅景",
+        "事实要点": "",
+        "来源": "config.yaml#roles",
+        "关联": "← owned_by 权限与签核边界需在试点前定清，课程运营员不得代签；← owned_by 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "叶书",
+      "node_id": "ROLE:叶书",
+      "kind": "role",
+      "sections": {
+        "定义": "叶书",
+        "事实要点": "",
+        "来源": "config.yaml#roles",
+        "关联": "← owned_by 反馈；← owned_by 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    },
+    {
+      "title": "学习记录采集",
+      "node_id": "FLOW:1",
+      "kind": "flow_step",
+      "sections": {
+        "定义": "学习记录采集",
+        "事实要点": "",
+        "来源": "config.yaml#knowledge.flow_steps",
+        "责任人": "秦芮",
+        "关联": "next → 支持需求识别；owned_by → 秦芮"
+      }
+    },
+    {
+      "title": "支持需求识别",
+      "node_id": "FLOW:2",
+      "kind": "flow_step",
+      "sections": {
+        "定义": "支持需求识别",
+        "事实要点": "",
+        "来源": "config.yaml#knowledge.flow_steps",
+        "责任人": "林亦舟",
+        "关联": "next → 助教联系；owned_by → 林亦舟；← next 学习记录采集"
+      }
+    },
+    {
+      "title": "助教联系",
+      "node_id": "FLOW:3",
+      "kind": "flow_step",
+      "sections": {
+        "定义": "助教联系",
+        "事实要点": "",
+        "来源": "config.yaml#knowledge.flow_steps",
+        "责任人": "林亦舟",
+        "关联": "next → 辅导安排；owned_by → 林亦舟；← next 支持需求识别"
+      }
+    },
+    {
+      "title": "辅导安排",
+      "node_id": "FLOW:4",
+      "kind": "flow_step",
+      "sections": {
+        "定义": "辅导安排",
+        "事实要点": "",
+        "来源": "config.yaml#knowledge.flow_steps",
+        "责任人": "唐映秋",
+        "关联": "next → 反馈；owned_by → 唐映秋；← next 助教联系"
+      }
+    },
+    {
+      "title": "反馈",
+      "node_id": "FLOW:5",
+      "kind": "flow_step",
+      "sections": {
+        "定义": "反馈",
+        "事实要点": "",
+        "来源": "config.yaml#knowledge.flow_steps",
+        "责任人": "叶书",
+        "关联": "next → 复盘；owned_by → 叶书；← next 辅导安排"
+      }
+    },
+    {
+      "title": "复盘",
+      "node_id": "FLOW:6",
+      "kind": "flow_step",
+      "sections": {
+        "定义": "复盘",
+        "事实要点": "",
+        "来源": "config.yaml#knowledge.flow_steps",
+        "责任人": "顾明岚",
+        "关联": "owned_by → 顾明岚；← next 反馈"
+      }
+    },
+    {
+      "title": "合规约束与停止条件",
+      "node_id": "POLICY:合规约束",
+      "kind": "policy",
+      "sections": {
+        "定义": "合规约束与停止条件",
+        "事实要点": "",
+        "来源": "config.yaml#security",
+        "关联": "applies_to → 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断；applies_to → 数据口径与接口能力不足，自动推荐样本须先过质量校验；applies_to → 权限与签核边界需在试点前定清，课程运营员不得代签；applies_to → 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议；applies_to → 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件；applies_to → 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成；includes → auto:asset_change；includes → auto:auto_discipline"
+      }
+    },
+    {
+      "title": "sensitive:gender",
+      "node_id": "RED:sensitive:gender",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:gender",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:age",
+      "node_id": "RED:sensitive:age",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:age",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:ethnicity",
+      "node_id": "RED:sensitive:ethnicity",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:ethnicity",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:religion",
+      "node_id": "RED:sensitive:religion",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:religion",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:health",
+      "node_id": "RED:sensitive:health",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:health",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:disability",
+      "node_id": "RED:sensitive:disability",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:disability",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:family_income",
+      "node_id": "RED:sensitive:family_income",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:family_income",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:phone",
+      "node_id": "RED:sensitive:phone",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:phone",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:id_card",
+      "node_id": "RED:sensitive:id_card",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:id_card",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "sensitive:password",
+      "node_id": "RED:sensitive:password",
+      "kind": "redline",
+      "sections": {
+        "定义": "sensitive:password",
+        "事实要点": "",
+        "来源": "config.yaml#security.sensitive",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:score",
+      "node_id": "RED:output:score",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:score",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:grade",
+      "node_id": "RED:output:grade",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:grade",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:discipline",
+      "node_id": "RED:output:discipline",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:discipline",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:ability_label",
+      "node_id": "RED:output:ability_label",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:ability_label",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:level_label",
+      "node_id": "RED:output:level_label",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:level_label",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:understanding_label",
+      "node_id": "RED:output:understanding_label",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:understanding_label",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "output:mastered",
+      "node_id": "RED:output:mastered",
+      "kind": "redline",
+      "sections": {
+        "定义": "output:mastered",
+        "事实要点": "",
+        "来源": "config.yaml#security.output",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:contact_student",
+      "node_id": "RED:auto:contact_student",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:contact_student",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:auto_score",
+      "node_id": "RED:auto:auto_score",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:auto_score",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:auto_grade",
+      "node_id": "RED:auto:auto_grade",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:auto_grade",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:auto_discipline",
+      "node_id": "RED:auto:auto_discipline",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:auto_discipline",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:external_commitment",
+      "node_id": "RED:auto:external_commitment",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:external_commitment",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:asset_change",
+      "node_id": "RED:auto:asset_change",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:asset_change",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "auto:professional_signoff",
+      "node_id": "RED:auto:professional_signoff",
+      "kind": "redline",
+      "sections": {
+        "定义": "auto:professional_signoff",
+        "事实要点": "",
+        "来源": "config.yaml#security.auto",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "stop:sensitive_attribute_used",
+      "node_id": "RED:stop:sensitive_attribute_used",
+      "kind": "redline",
+      "sections": {
+        "定义": "stop:sensitive_attribute_used",
+        "事实要点": "",
+        "来源": "config.yaml#security.stop",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "stop:no_behavior_evidence",
+      "node_id": "RED:stop:no_behavior_evidence",
+      "kind": "redline",
+      "sections": {
+        "定义": "stop:no_behavior_evidence",
+        "事实要点": "",
+        "来源": "config.yaml#security.stop",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "stop:auto_scoring_attempt",
+      "node_id": "RED:stop:auto_scoring_attempt",
+      "kind": "redline",
+      "sections": {
+        "定义": "stop:auto_scoring_attempt",
+        "事实要点": "",
+        "来源": "config.yaml#security.stop",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "stop:version_conflict",
+      "node_id": "RED:stop:version_conflict",
+      "kind": "redline",
+      "sections": {
+        "定义": "stop:version_conflict",
+        "事实要点": "",
+        "来源": "config.yaml#security.stop",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "stop:source_unavailable",
+      "node_id": "RED:stop:source_unavailable",
+      "kind": "redline",
+      "sections": {
+        "定义": "stop:source_unavailable",
+        "事实要点": "",
+        "来源": "config.yaml#security.stop",
+        "关联": "← includes 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "业务挖掘报告",
+      "node_id": "DOC:业务挖掘报告",
+      "kind": "document",
+      "sections": {
+        "定义": "业务挖掘报告",
+        "事实要点": "",
+        "来源": "资料清单"
+      }
+    },
+    {
+      "title": "现场调研报告",
+      "node_id": "DOC:现场调研报告",
+      "kind": "document",
+      "sections": {
+        "定义": "现场调研报告",
+        "事实要点": "",
+        "来源": "资料清单"
+      }
+    },
+    {
+      "title": "discovery-report.json",
+      "node_id": "DOC:discovery-report.json",
+      "kind": "document",
+      "sections": {
+        "定义": "discovery-report.json",
+        "事实要点": "",
+        "来源": "资料清单"
+      }
+    },
+    {
+      "title": "discovery-report.md",
+      "node_id": "DOC:discovery-report.md",
+      "kind": "document",
+      "sections": {
+        "定义": "discovery-report.md",
+        "事实要点": "",
+        "来源": "资料清单"
+      }
+    },
+    {
+      "title": "discovery-report.csv",
+      "node_id": "DOC:discovery-report.csv",
+      "kind": "document",
+      "sections": {
+        "定义": "discovery-report.csv",
+        "事实要点": "",
+        "来源": "资料清单",
+        "关联": "← based_on 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断；← based_on 数据口径与接口能力不足，自动推荐样本须先过质量校验；← based_on 权限与签核边界需在试点前定清，课程运营员不得代签；← based_on 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议；← based_on 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件；← based_on 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    },
+    {
+      "title": "四份可核对资料",
+      "node_id": "DOC:四份可核对资料",
+      "kind": "document",
+      "sections": {
+        "定义": "四份可核对资料",
+        "事实要点": "",
+        "来源": "资料清单"
+      }
+    },
+    {
+      "title": "现状流程图",
+      "node_id": "DOC:现状流程图",
+      "kind": "document",
+      "sections": {
+        "定义": "现状流程图",
+        "事实要点": "",
+        "来源": "资料清单"
+      }
+    },
+    {
+      "title": "求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议",
+      "node_id": "H1",
+      "kind": "hypothesis",
+      "sections": {
+        "定义": "求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议",
+        "事实要点": "在两班试点中按业务编号逐笔记录求助来源、首次识别时间、转交时间与是否漏单，先跑两周基线；以漏单低于2%为验收线，人工确认后再联系学生。由顾明岚确认统计口径，林亦舟提供现场样本。",
+        "来源": "discovery-report.csv#2",
+        "优先级": "P0",
+        "责任人": "学习服务主任顾明岚（业务）、助教林亦舟（执行）",
+        "关联": "based_on → discovery-report.csv；cites → 两个班级试点，求助漏单低于 2%，人工确认后再联系学生；cites → 学生问题散在群聊和作业评论里，助教常漏掉连续求助；cites → 当前主流程是：学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。管理层还没有分别量出每个节点的等待和处理时间。；cites → 每周 900 条求助，助教分类与转交每条约 6 分钟；cites → 目前可用工作量基线是：每周 900 条求助，助教分类与转交每条约 6 分钟。服务侧还会逐笔采集交接等待和重新联系次数，不能用发送通知数量代替实际完成量。；owned_by → 林亦舟；owned_by → 顾明岚"
+      }
+    },
+    {
+      "title": "学生问题散在群聊和作业评论里，助教常漏掉连续求助",
+      "node_id": "FACT:education-support-f10",
+      "kind": "fact",
+      "sections": {
+        "定义": "学生问题散在群聊和作业评论里，助教常漏掉连续求助",
+        "事实要点": "学生问题散在群聊和作业评论里，助教常漏掉连续求助",
+        "来源": "discovery-report.csv#2",
+        "关联": "← cites 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议"
+      }
+    },
+    {
+      "title": "每周 900 条求助，助教分类与转交每条约 6 分钟",
+      "node_id": "FACT:education-support-f12",
+      "kind": "fact",
+      "sections": {
+        "定义": "每周 900 条求助，助教分类与转交每条约 6 分钟",
+        "事实要点": "每周 900 条求助，助教分类与转交每条约 6 分钟",
+        "来源": "discovery-report.csv#2",
+        "关联": "← cites 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议"
+      }
+    },
+    {
+      "title": "当前主流程是：学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。管理层还没有分别量出每个节点的等待和处理时间。",
+      "node_id": "FACT:education-support-f01",
+      "kind": "fact",
+      "sections": {
+        "定义": "当前主流程是：学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。管理层还没有分别量出每个节点的等待和处理时间。",
+        "事实要点": "当前主流程是：学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。管理层还没有分别量出每个节点的等待和处理时间。",
+        "来源": "discovery-report.csv#2",
+        "关联": "← cites 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议"
+      }
+    },
+    {
+      "title": "两个班级试点，求助漏单低于 2%，人工确认后再联系学生",
+      "node_id": "FACT:education-support-f02",
+      "kind": "fact",
+      "sections": {
+        "定义": "两个班级试点，求助漏单低于 2%，人工确认后再联系学生",
+        "事实要点": "两个班级试点，求助漏单低于 2%，人工确认后再联系学生",
+        "来源": "discovery-report.csv#2",
+        "关联": "← cites 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议"
+      }
+    },
+    {
+      "title": "目前可用工作量基线是：每周 900 条求助，助教分类与转交每条约 6 分钟。服务侧还会逐笔采集交接等待和重新联系次数，不能用发送通知数量代替实际完成量。",
+      "node_id": "FACT:education-support-f51",
+      "kind": "fact",
+      "sections": {
+        "定义": "目前可用工作量基线是：每周 900 条求助，助教分类与转交每条约 6 分钟。服务侧还会逐笔采集交接等待和重新联系次数，不能用发送通知数量代替实际完成量。",
+        "事实要点": "目前可用工作量基线是：每周 900 条求助，助教分类与转交每条约 6 分钟。服务侧还会逐笔采集交接等待和重新联系次数，不能用发送通知数量代替实际完成量。",
+        "来源": "discovery-report.csv#2",
+        "关联": "← cites 求助归集与连续求助识别是首要瓶颈，应先验证漏单率而非直接上自动建议；← cites 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    },
+    {
+      "title": "交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断",
+      "node_id": "H2",
+      "kind": "hypothesis",
+      "sections": {
+        "定义": "交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断",
+        "事实要点": "用历史资料回放抽取若干交接单，检查五要素完整率与接手确认率；再在小范围并行试点中比对系统字段与交接单字段差异。唐映秋整理样本，顾明岚确认试点口径。",
+        "来源": "discovery-report.csv#3",
+        "优先级": "P0",
+        "责任人": "课程运营员唐映秋",
+        "关联": "based_on → discovery-report.csv；cites → 交接至少包含业务编号、当前版本、处理状态、未解决事项和接手人。对方确认接手才结束本岗待办，仅发送消息不算完成。；cites → 因为“学生问题散在群聊和作业评论里，助教常漏掉连续求助”，同事经常把关键说明留在个人便签或群里，再补进正式记录；这些说明目前没有随单据交接。；cites → 学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。我负责把每一步的输入、输出和待办责任人写清楚；退回原步骤必须保留原因。；cites → 异常先由课程运营员分派给实际处理人；超过约定时限再升级到学习服务主任。跨岗问题不能只写“已转交”，需要明确下一责任人。；owned_by → 唐映秋；← applies_to 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "交接至少包含业务编号、当前版本、处理状态、未解决事项和接手人。对方确认接手才结束本岗待办，仅发送消息不算完成。",
+      "node_id": "FACT:education-support-f23",
+      "kind": "fact",
+      "sections": {
+        "定义": "交接至少包含业务编号、当前版本、处理状态、未解决事项和接手人。对方确认接手才结束本岗待办，仅发送消息不算完成。",
+        "事实要点": "交接至少包含业务编号、当前版本、处理状态、未解决事项和接手人。对方确认接手才结束本岗待办，仅发送消息不算完成。",
+        "来源": "discovery-report.csv#3",
+        "关联": "← cites 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断"
+      }
+    },
+    {
+      "title": "异常先由课程运营员分派给实际处理人；超过约定时限再升级到学习服务主任。跨岗问题不能只写“已转交”，需要明确下一责任人。",
+      "node_id": "FACT:education-support-f25",
+      "kind": "fact",
+      "sections": {
+        "定义": "异常先由课程运营员分派给实际处理人；超过约定时限再升级到学习服务主任。跨岗问题不能只写“已转交”，需要明确下一责任人。",
+        "事实要点": "异常先由课程运营员分派给实际处理人；超过约定时限再升级到学习服务主任。跨岗问题不能只写“已转交”，需要明确下一责任人。",
+        "来源": "discovery-report.csv#3",
+        "关联": "← cites 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断"
+      }
+    },
+    {
+      "title": "因为“学生问题散在群聊和作业评论里，助教常漏掉连续求助”，同事经常把关键说明留在个人便签或群里，再补进正式记录；这些说明目前没有随单据交接。",
+      "node_id": "FACT:education-support-f14",
+      "kind": "fact",
+      "sections": {
+        "定义": "因为“学生问题散在群聊和作业评论里，助教常漏掉连续求助”，同事经常把关键说明留在个人便签或群里，再补进正式记录；这些说明目前没有随单据交接。",
+        "事实要点": "因为“学生问题散在群聊和作业评论里，助教常漏掉连续求助”，同事经常把关键说明留在个人便签或群里，再补进正式记录；这些说明目前没有随单据交接。",
+        "来源": "discovery-report.csv#3",
+        "关联": "← cites 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断"
+      }
+    },
+    {
+      "title": "学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。我负责把每一步的输入、输出和待办责任人写清楚；退回原步骤必须保留原因。",
+      "node_id": "FACT:education-support-f20",
+      "kind": "fact",
+      "sections": {
+        "定义": "学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。我负责把每一步的输入、输出和待办责任人写清楚；退回原步骤必须保留原因。",
+        "事实要点": "学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘。我负责把每一步的输入、输出和待办责任人写清楚；退回原步骤必须保留原因。",
+        "来源": "discovery-report.csv#3",
+        "关联": "← cites 交接“确认接手才算完成”的规则需系统化，否则跨岗责任仍会断"
+      }
+    },
+    {
+      "title": "自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件",
+      "node_id": "H3",
+      "kind": "hypothesis",
+      "sections": {
+        "定义": "自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件",
+        "事实要点": "先列出“禁止自动动作清单”与“必须人工签核清单”，逐条对应证据字段；用历史回放检验每条建议能否追溯到原记录。傅景判定停止条件触发，顾明岚确认复盘责任。",
+        "来源": "discovery-report.csv#4",
+        "优先级": "P0",
+        "责任人": "教育数据专员傅景",
+        "关联": "based_on → discovery-report.csv；cites → 不依据个人敏感属性判断能力，建议必须附实际行为证据；cites → 两个班级试点，求助漏单低于 2%，人工确认后再联系学生；同时检查“不依据个人敏感属性判断能力，建议必须附实际行为证据”。只要触及停止条件，就暂停试点并由负责人复盘。；cites → 学习活跃度不等于理解，作业补交与撤回事件缺少统一编号；cites → 建议必须显示对应原记录和待确认字段。发生“视频播放时长高但实际挂着播放器，不能认定已经理解”时，我会暂停该建议，由课程运营员核对后继续，错误结果不能覆盖原记录。；cites → 每次建议保留业务编号、资料版本、事实引用、建议结果、人工改动和签核人。审计时应能重建“学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘”中的这次处理，不记录账号口令或不必要的个人信息。；cites → 视频播放时长高但实际挂着播放器，不能认定已经理解；owned_by → 傅景"
+      }
+    },
+    {
+      "title": "不依据个人敏感属性判断能力，建议必须附实际行为证据",
+      "node_id": "FACT:education-support-f40",
+      "kind": "fact",
+      "sections": {
+        "定义": "不依据个人敏感属性判断能力，建议必须附实际行为证据",
+        "事实要点": "不依据个人敏感属性判断能力，建议必须附实际行为证据",
+        "来源": "discovery-report.csv#4",
+        "关联": "← cites 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "视频播放时长高但实际挂着播放器，不能认定已经理解",
+      "node_id": "FACT:education-support-f11",
+      "kind": "fact",
+      "sections": {
+        "定义": "视频播放时长高但实际挂着播放器，不能认定已经理解",
+        "事实要点": "视频播放时长高但实际挂着播放器，不能认定已经理解",
+        "来源": "discovery-report.csv#4",
+        "关联": "← cites 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "学习活跃度不等于理解，作业补交与撤回事件缺少统一编号",
+      "node_id": "FACT:education-support-f31",
+      "kind": "fact",
+      "sections": {
+        "定义": "学习活跃度不等于理解，作业补交与撤回事件缺少统一编号",
+        "事实要点": "学习活跃度不等于理解，作业补交与撤回事件缺少统一编号",
+        "来源": "discovery-report.csv#4",
+        "关联": "← cites 数据口径与接口能力不足，自动推荐样本须先过质量校验；← cites 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "建议必须显示对应原记录和待确认字段。发生“视频播放时长高但实际挂着播放器，不能认定已经理解”时，我会暂停该建议，由课程运营员核对后继续，错误结果不能覆盖原记录。",
+      "node_id": "FACT:education-support-f15",
+      "kind": "fact",
+      "sections": {
+        "定义": "建议必须显示对应原记录和待确认字段。发生“视频播放时长高但实际挂着播放器，不能认定已经理解”时，我会暂停该建议，由课程运营员核对后继续，错误结果不能覆盖原记录。",
+        "事实要点": "建议必须显示对应原记录和待确认字段。发生“视频播放时长高但实际挂着播放器，不能认定已经理解”时，我会暂停该建议，由课程运营员核对后继续，错误结果不能覆盖原记录。",
+        "来源": "discovery-report.csv#4",
+        "关联": "← cites 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "每次建议保留业务编号、资料版本、事实引用、建议结果、人工改动和签核人。审计时应能重建“学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘”中的这次处理，不记录账号口令或不必要的个人信息。",
+      "node_id": "FACT:education-support-f45",
+      "kind": "fact",
+      "sections": {
+        "定义": "每次建议保留业务编号、资料版本、事实引用、建议结果、人工改动和签核人。审计时应能重建“学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘”中的这次处理，不记录账号口令或不必要的个人信息。",
+        "事实要点": "每次建议保留业务编号、资料版本、事实引用、建议结果、人工改动和签核人。审计时应能重建“学习记录 → 支持需求识别 → 助教联系 → 辅导安排 → 反馈 → 复盘”中的这次处理，不记录账号口令或不必要的个人信息。",
+        "来源": "discovery-report.csv#4",
+        "关联": "← cites 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "两个班级试点，求助漏单低于 2%，人工确认后再联系学生；同时检查“不依据个人敏感属性判断能力，建议必须附实际行为证据”。只要触及停止条件，就暂停试点并由负责人复盘。",
+      "node_id": "FACT:education-support-f42",
+      "kind": "fact",
+      "sections": {
+        "定义": "两个班级试点，求助漏单低于 2%，人工确认后再联系学生；同时检查“不依据个人敏感属性判断能力，建议必须附实际行为证据”。只要触及停止条件，就暂停试点并由负责人复盘。",
+        "事实要点": "两个班级试点，求助漏单低于 2%，人工确认后再联系学生；同时检查“不依据个人敏感属性判断能力，建议必须附实际行为证据”。只要触及停止条件，就暂停试点并由负责人复盘。",
+        "来源": "discovery-report.csv#4",
+        "关联": "← cites 自动建议必须附实际行为证据并保留原记录，敏感属性判断为停止条件"
+      }
+    },
+    {
+      "title": "数据口径与接口能力不足，自动推荐样本须先过质量校验",
+      "node_id": "H4",
+      "kind": "hypothesis",
+      "sections": {
+        "定义": "数据口径与接口能力不足，自动推荐样本须先过质量校验",
+        "事实要点": "先列读写清单与责任人，明确“写”指更新待办状态、回写辅导记录还是触发通知；对补交撤回事件做编号补齐试验，统计进入人工修复队列的比例。秦芮评估集成条件，傅景确认数据授权范围。",
+        "来源": "discovery-report.csv#5",
+        "优先级": "P1",
+        "责任人": "学习平台工程师秦芮",
+        "关联": "based_on → discovery-report.csv；cites → 先校验“学习日志、作业反馈、求助标签和辅导记录”里的主编号、事件时间和版本字段。学习活跃度不等于理解，作业补交与撤回事件缺少统一编号；有歧义的记录进入人工修复队列，不进入自动推荐样本。；cites → 可读学习事件，不能自动给学生成绩或纪律处分；cites → 学习活跃度不等于理解，作业补交与撤回事件缺少统一编号；cites → 我们正在使用LMS、直播平台与辅导工单，各系统账号权限独立维护，业务状态尚没有统一视图。；cites → 接口中断时继续使用带时间戳的上一份只读快照，并显示“暂未更新”。重连后按业务编号去重补齐，不反复触发同一待办；现有人工流程继续运行。；owned_by → 秦芮；← applies_to 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "我们正在使用LMS、直播平台与辅导工单，各系统账号权限独立维护，业务状态尚没有统一视图。",
+      "node_id": "FACT:education-support-f30",
+      "kind": "fact",
+      "sections": {
+        "定义": "我们正在使用LMS、直播平台与辅导工单，各系统账号权限独立维护，业务状态尚没有统一视图。",
+        "事实要点": "我们正在使用LMS、直播平台与辅导工单，各系统账号权限独立维护，业务状态尚没有统一视图。",
+        "来源": "discovery-report.csv#5",
+        "关联": "← cites 数据口径与接口能力不足，自动推荐样本须先过质量校验"
+      }
+    },
+    {
+      "title": "先校验“学习日志、作业反馈、求助标签和辅导记录”里的主编号、事件时间和版本字段。学习活跃度不等于理解，作业补交与撤回事件缺少统一编号；有歧义的记录进入人工修复队列，不进入自动推荐样本。",
+      "node_id": "FACT:education-support-f33",
+      "kind": "fact",
+      "sections": {
+        "定义": "先校验“学习日志、作业反馈、求助标签和辅导记录”里的主编号、事件时间和版本字段。学习活跃度不等于理解，作业补交与撤回事件缺少统一编号；有歧义的记录进入人工修复队列，不进入自动推荐样本。",
+        "事实要点": "先校验“学习日志、作业反馈、求助标签和辅导记录”里的主编号、事件时间和版本字段。学习活跃度不等于理解，作业补交与撤回事件缺少统一编号；有歧义的记录进入人工修复队列，不进入自动推荐样本。",
+        "来源": "discovery-report.csv#5",
+        "关联": "← cites 数据口径与接口能力不足，自动推荐样本须先过质量校验"
+      }
+    },
+    {
+      "title": "可读学习事件，不能自动给学生成绩或纪律处分",
+      "node_id": "FACT:education-support-f32",
+      "kind": "fact",
+      "sections": {
+        "定义": "可读学习事件，不能自动给学生成绩或纪律处分",
+        "事实要点": "可读学习事件，不能自动给学生成绩或纪律处分",
+        "来源": "discovery-report.csv#5",
+        "关联": "← cites 数据口径与接口能力不足，自动推荐样本须先过质量校验"
+      }
+    },
+    {
+      "title": "接口中断时继续使用带时间戳的上一份只读快照，并显示“暂未更新”。重连后按业务编号去重补齐，不反复触发同一待办；现有人工流程继续运行。",
+      "node_id": "FACT:education-support-f35",
+      "kind": "fact",
+      "sections": {
+        "定义": "接口中断时继续使用带时间戳的上一份只读快照，并显示“暂未更新”。重连后按业务编号去重补齐，不反复触发同一待办；现有人工流程继续运行。",
+        "事实要点": "接口中断时继续使用带时间戳的上一份只读快照，并显示“暂未更新”。重连后按业务编号去重补齐，不反复触发同一待办；现有人工流程继续运行。",
+        "来源": "discovery-report.csv#5",
+        "关联": "← cites 数据口径与接口能力不足，自动推荐样本须先过质量校验"
+      }
+    },
+    {
+      "title": "权限与签核边界需在试点前定清，课程运营员不得代签",
+      "node_id": "H5",
+      "kind": "hypothesis",
+      "sections": {
+        "定义": "权限与签核边界需在试点前定清，课程运营员不得代签",
+        "事实要点": "由傅景与顾明岚共同产出“需签核操作清单+签核人+触发节点”，在历史回放中模拟一次越权请求，检验系统能否拦截并留痕。教育数据专员对关键风险可否决上线（f04）。",
+        "来源": "discovery-report.csv#6",
+        "优先级": "P1",
+        "责任人": "教育数据专员傅景（签核）、学习服务主任顾明岚（试点决策）",
+        "关联": "based_on → discovery-report.csv；cites → 只有授权的业务岗位可以查看“学习日志、作业反馈、求助标签和辅导记录”。涉及最终决定、对外承诺或资产变更，要由对应审批人确认，不能借用其他人的账号。；cites → 我的岗位是课程运营员，可以整理、校核和发起复核；不能代替教育数据专员完成专业签核，也不能自行批准“求助整理与支持建议，不自动给学生定性或评分”以外操作。；cites → 立项由学习服务主任推动；教育数据专员可以因关键风险否决上线，课程讲师参与服务结果验收。；owned_by → 傅景；owned_by → 顾明岚；← applies_to 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "只有授权的业务岗位可以查看“学习日志、作业反馈、求助标签和辅导记录”。涉及最终决定、对外承诺或资产变更，要由对应审批人确认，不能借用其他人的账号。",
+      "node_id": "FACT:education-support-f41",
+      "kind": "fact",
+      "sections": {
+        "定义": "只有授权的业务岗位可以查看“学习日志、作业反馈、求助标签和辅导记录”。涉及最终决定、对外承诺或资产变更，要由对应审批人确认，不能借用其他人的账号。",
+        "事实要点": "只有授权的业务岗位可以查看“学习日志、作业反馈、求助标签和辅导记录”。涉及最终决定、对外承诺或资产变更，要由对应审批人确认，不能借用其他人的账号。",
+        "来源": "discovery-report.csv#6",
+        "关联": "← cites 权限与签核边界需在试点前定清，课程运营员不得代签"
+      }
+    },
+    {
+      "title": "我的岗位是课程运营员，可以整理、校核和发起复核；不能代替教育数据专员完成专业签核，也不能自行批准“求助整理与支持建议，不自动给学生定性或评分”以外操作。",
+      "node_id": "FACT:education-support-f22",
+      "kind": "fact",
+      "sections": {
+        "定义": "我的岗位是课程运营员，可以整理、校核和发起复核；不能代替教育数据专员完成专业签核，也不能自行批准“求助整理与支持建议，不自动给学生定性或评分”以外操作。",
+        "事实要点": "我的岗位是课程运营员，可以整理、校核和发起复核；不能代替教育数据专员完成专业签核，也不能自行批准“求助整理与支持建议，不自动给学生定性或评分”以外操作。",
+        "来源": "discovery-report.csv#6",
+        "关联": "← cites 权限与签核边界需在试点前定清，课程运营员不得代签"
+      }
+    },
+    {
+      "title": "立项由学习服务主任推动；教育数据专员可以因关键风险否决上线，课程讲师参与服务结果验收。",
+      "node_id": "FACT:education-support-f04",
+      "kind": "fact",
+      "sections": {
+        "定义": "立项由学习服务主任推动；教育数据专员可以因关键风险否决上线，课程讲师参与服务结果验收。",
+        "事实要点": "立项由学习服务主任推动；教育数据专员可以因关键风险否决上线，课程讲师参与服务结果验收。",
+        "来源": "discovery-report.csv#6",
+        "关联": "← cites 权限与签核边界需在试点前定清，课程运营员不得代签"
+      }
+    },
+    {
+      "title": "验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成",
+      "node_id": "H6",
+      "kind": "hypothesis",
+      "sections": {
+        "定义": "验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成",
+        "事实要点": "先定统计周期、分母与排除规则，再按业务编号逐笔采集交接等待与重新联系次数；以两班漏单低于2%复测为前置，达标后才更新规则版本。叶书提供讲师侧误判样本，顾明岚确认改进负责人。",
+        "来源": "discovery-report.csv#7",
+        "优先级": "P1",
+        "责任人": "课程讲师叶书（服务解释）、学习服务主任顾明岚（验收）",
+        "关联": "based_on → discovery-report.csv；cites → 目前可用工作量基线是：每周 900 条求助，助教分类与转交每条约 6 分钟。服务侧还会逐笔采集交接等待和重新联系次数，不能用发送通知数量代替实际完成量。；cites → 试点每周收集 助教、课程运营员、课程讲师 的误判例子和未解决问题，由学习服务主任确认改进负责人；先复测“两个班级试点，求助漏单低于 2%，人工确认后再联系学生”，再更新规则版本。；cites → 运营统计登录率，讲师统计掌握情况，助教统计求助解决率；cites → 运营统计登录率，讲师统计掌握情况，助教统计求助解决率。需要分别记录各岗完成时间，试点指标固定分母、排除规则和统计周期，不能把同一业务拆成多次“成功”提高比例。；owned_by → 叶书；owned_by → 顾明岚；← applies_to 合规约束与停止条件"
+      }
+    },
+    {
+      "title": "运营统计登录率，讲师统计掌握情况，助教统计求助解决率。需要分别记录各岗完成时间，试点指标固定分母、排除规则和统计周期，不能把同一业务拆成多次“成功”提高比例。",
+      "node_id": "FACT:education-support-f53",
+      "kind": "fact",
+      "sections": {
+        "定义": "运营统计登录率，讲师统计掌握情况，助教统计求助解决率。需要分别记录各岗完成时间，试点指标固定分母、排除规则和统计周期，不能把同一业务拆成多次“成功”提高比例。",
+        "事实要点": "运营统计登录率，讲师统计掌握情况，助教统计求助解决率。需要分别记录各岗完成时间，试点指标固定分母、排除规则和统计周期，不能把同一业务拆成多次“成功”提高比例。",
+        "来源": "discovery-report.csv#7",
+        "关联": "← cites 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    },
+    {
+      "title": "运营统计登录率，讲师统计掌握情况，助教统计求助解决率",
+      "node_id": "FACT:education-support-f50",
+      "kind": "fact",
+      "sections": {
+        "定义": "运营统计登录率，讲师统计掌握情况，助教统计求助解决率",
+        "事实要点": "运营统计登录率，讲师统计掌握情况，助教统计求助解决率",
+        "来源": "discovery-report.csv#7",
+        "关联": "← cites 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    },
+    {
+      "title": "试点每周收集 助教、课程运营员、课程讲师 的误判例子和未解决问题，由学习服务主任确认改进负责人；先复测“两个班级试点，求助漏单低于 2%，人工确认后再联系学生”，再更新规则版本。",
+      "node_id": "FACT:education-support-f55",
+      "kind": "fact",
+      "sections": {
+        "定义": "试点每周收集 助教、课程运营员、课程讲师 的误判例子和未解决问题，由学习服务主任确认改进负责人；先复测“两个班级试点，求助漏单低于 2%，人工确认后再联系学生”，再更新规则版本。",
+        "事实要点": "试点每周收集 助教、课程运营员、课程讲师 的误判例子和未解决问题，由学习服务主任确认改进负责人；先复测“两个班级试点，求助漏单低于 2%，人工确认后再联系学生”，再更新规则版本。",
+        "来源": "discovery-report.csv#7",
+        "关联": "← cites 验收指标需分岗分口径，避免用通知量或拆分成功替代实际完成"
+      }
+    }
+  ]
+}

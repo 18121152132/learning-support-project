@@ -1,0 +1,3 @@
+﻿biz_id,student_id,topic,event_time,source_ref,channel,current_version,event_type,text
+HELP-241028-074,STU-001,作业二思路,2026-10-28T10:05:00,AC-001,assignment_comment,pilot-v1,help_request,评论里也问了一次
+HELP-241029-090,STU-003,实验环境,2026-10-29T16:20:00,AC-002,assignment_comment,pilot-v1,help_request,环境跑不起来
