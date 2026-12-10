@@ -192,6 +192,28 @@ class LearningLibrary:  # 学习知识库服务
         suggestions = list(_FALLBACK_SEARCHES) if not items else []  # 无结果时给搜索建议
         return ok({"items": items, "total": len(scored), "keyword": kw, "category": cat, "external_searches": self._external_searches(kw), "suggestions": suggestions})  # 返回检索结果与站外入口
 
+    def qa_lookup(self, question, limit=2):  # 供智能问答使用：只返回强命中的完整文章
+        """
+        入参：question（用户问题）、limit（最多返回篇数）。
+        出参：list，强命中文章 dict（含 sections/tips）；无命中返回空列表。
+        失败时的行为：知识库不可用时返回空列表，不抛异常；门槛与列表检索一致，避免正文泛词误召回。
+        """
+        loaded = self._load()  # 读取知识库
+        if not is_ok(loaded):  # 知识库异常
+            return []  # 交给问答层明确兜底
+        kw = str(question or "").strip()  # 问题原文作为检索词
+        if not kw:  # 空问题
+            return []  # 不返回全部文章
+        scored = []  # 命中结果
+        for index, article in enumerate(loaded["data"]["articles"]):  # 遍历文章
+            if not isinstance(article, dict):  # 非对象跳过
+                continue  # 继续
+            score = self._score(article, kw)  # 复用加权检索（内部已要求标题/标签/分类强命中）
+            if score >= 10:  # 至少一次强命中，弱相关不进入问答
+                scored.append((score, index, article))  # 记录分数与稳定顺序
+        scored.sort(key=lambda x: (-x[0], x[1]))  # 相关度优先
+        return [x[2] for x in scored[:max(1, int(limit))]]  # 返回完整文章供结构化作答
+
     def detail(self, session, article_id):  # 文章详情
         """
         入参：session（登录会话）、article_id（文章编号）。

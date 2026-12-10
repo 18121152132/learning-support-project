@@ -9,6 +9,7 @@ from app.config_loader import get  # 路径来自 config.yaml
 from app.response import fail, is_ok, ok  # 统一返回结构
 
 _LOCK = threading.Lock()  # 同一进程内串行化写入，保证多条求助都保留
+_STATUSES = ("待回复", "处理中", "已回复", "已关闭")  # 人工可推进的状态流转
 
 
 class HelpRequestService:  # 求助服务对象，所有公开方法返回统一结构
@@ -135,6 +136,48 @@ class HelpRequestService:  # 求助服务对象，所有公开方法返回统一
         items = [self._public(r, include_actor=True) for r in rows]  # 过滤内部字段
         return ok({"items": items, "total": len(items)})  # 返回管理员可见求助
 
+    def reply(self, session, request_id, content, status="已回复"):  # 工作人员人工处理求助
+        """
+        入参：session（管理员会话）、request_id（求助编号）、content（回复内容）、status（目标状态）。
+        出参：统一结构；成功 data 含 id/status/reply/updated_at。
+        失败时的行为：非管理员、编号不存在、状态非法、缺回复内容或写盘失败均返回对应失败结构；
+                      处理动作由工作人员人工发起，系统不自动联系学生、不自动推进状态。
+        """
+        if str((session or {}).get("user_type") or "") != "admin":  # 仅工作人员端
+            return fail("FORBIDDEN", "仅工作人员可处理求助")
+        rid = str(request_id or "").strip()  # 求助编号
+        if not rid:  # 缺编号
+            return fail("INVALID_REQUEST", "请指定求助编号")
+        text = str(content or "").strip()  # 回复内容
+        target = str(status or "已回复").strip()  # 目标状态
+        if target not in _STATUSES:  # 状态白名单
+            return fail("HELP_BAD_STATUS", "处理状态无效")
+        if target in ("已回复", "已关闭") and len(text) < 2:  # 结论类动作必须写明回复
+            return fail("HELP_REPLY_REQUIRED", "请填写回复内容（至少 2 个字）")
+        if len(text) > 1000:  # 防滥用
+            return fail("HELP_REPLY_TOO_LONG", "回复内容请控制在 1000 字以内")
+        with _LOCK:  # 串行化写入
+            loaded = self._load()  # 读取现有记录
+            if not is_ok(loaded):  # 记录异常
+                return loaded  # 透传失败
+            rows = loaded["data"]["requests"]  # 记录列表
+            item = next((r for r in rows if str(r.get("id") or "") == rid), None)  # 精确匹配编号
+            if not item:  # 不存在
+                return fail("HELP_NOT_FOUND", "没有找到这条求助记录")
+            if str(item.get("status") or "") == "已关闭":  # 已关闭不可再改
+                return fail("HELP_CLOSED", "该求助已关闭，如需继续请让用户重新提交")
+            now = datetime.now().isoformat(timespec="seconds")  # 处理时间
+            item["status"] = target  # 人工推进状态
+            if text:  # 有回复内容才写入回复字段
+                item["reply"] = text  # 工作人员回复
+                item["replied_at"] = now  # 回复时间
+                item["handler"] = str((session or {}).get("actor") or "工作人员")  # 处理人
+            item["updated_at"] = now  # 最近变更
+            written = self._save(rows)  # 原子落盘
+            if not is_ok(written):  # 写失败
+                return written  # 透传失败
+        return ok({"id": rid, "status": target, "reply": str(item.get("reply") or ""), "updated_at": now})
+
     def _public(self, item, include_actor=False):  # 过滤对外字段
         """
         入参：item（内部求助记录）、include_actor（是否包含提交人姓名）。
@@ -145,7 +188,10 @@ class HelpRequestService:  # 求助服务对象，所有公开方法返回统一
             "id": str(item.get("id") or ""),  # 求助编号
             "category": str(item.get("category") or ""),  # 求助类型
             "content": str(item.get("content") or ""),  # 完整求助内容
-            "status": str(item.get("status") or "待回复"),  # 处理状态
+            "status": str(item.get("status") or "待回复"),  # 处理状态（可由工作人员推进）
+            "reply": str(item.get("reply") or ""),  # 工作人员回复，提交者可见
+            "replied_at": str(item.get("replied_at") or ""),  # 回复时间
+            "handler": str(item.get("handler") or ""),  # 处理人（工作人员）
             "created_at": str(item.get("created_at") or ""),  # 提交时间
             "updated_at": str(item.get("updated_at") or ""),  # 更新时间
         }  # 对外字段组装完成

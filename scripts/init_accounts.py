@@ -30,7 +30,7 @@ for actor, phone, role, user_type, password in USERS:  # 逐用户生成
 
 path = Path(__file__).resolve().parent.parent / "data" / "state" / "accounts.json"  # 账号文件路径（项目根 data/state）
 path.parent.mkdir(parents=True, exist_ok=True)  # 建目录
-text = path.read_text(encoding="utf-8")  # 原文用于明文检查
+text = path.read_text(encoding="utf-8") if path.exists() else ""  # 首次运行文件尚不存在时按空处理
 payload = {"version": "auth-v1", "iterations": ITERATIONS, "note": "密码仅存加盐哈希，明文不落盘；user_type=user/admin", "accounts": accounts}  # 完整内容
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")  # 原子覆盖
 print(f"written {path} accounts={len(accounts)}")  # 输出确认

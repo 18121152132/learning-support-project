@@ -60,12 +60,15 @@
   .inputs input:focus,.inputs select:focus,.inputs textarea:focus{border-color:var(--brand)}
   .btn{border:0;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:9px;padding:8px 16px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(79,110,247,.22);transition:all .16s}
   .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,110,247,.32)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
   .tickets{margin-top:16px}
   .ticket{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:#fff}
   .ticket .bid{color:var(--brand);font-size:12.5px;font-weight:600}
   .ticket .st{float:right;font-size:11px;padding:2px 9px;border-radius:20px;background:var(--brand-soft);color:var(--brand)}
   .ticket .meta{color:var(--ink3);font-size:11.5px;margin-top:4px}
   .ticket .content{white-space:pre-wrap;word-break:break-word;color:var(--ink2);font-size:12.5px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line2)}
+  .ticket .reply{white-space:pre-wrap;word-break:break-word;color:var(--ink);font-size:12.5px;margin-top:9px;padding:10px 12px;border-radius:9px;background:var(--ok-soft);border:1px solid #d5efe2}
+  .ticket .reply .rh{font-weight:600;color:var(--ok);font-size:11.5px;margin-bottom:4px}
   /* 学习知识库 */
   .lib-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
   .lib-search{display:flex;gap:9px;margin:16px 0 12px}
@@ -170,6 +173,7 @@
   <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c-4.4 0-8 2.9-8 6.5 0 2.1 1.2 4 3.1 5.2-.2 1.3-1 2.4-2.1 3.1 1.9.1 3.7-.5 5.1-1.6.6.1 1.2.2 1.9.2 4.4 0 8-2.9 8-6.9s-3.6-6.5-8-6.5z"/><path d="M9 9.4h6M9 12.4h3.6"/></svg></div>
   <div class="title">学习支持协作智能体</div>
   <div class="head-right">
+    <a class="btn-ghost" style="text-decoration:none;line-height:1.5" href="/about">项目说明</a>
     <div class="user"><div class="avatar" id="avatar">—</div><span class="uname" id="uname">—</span></div>
     <button class="btn-ghost" onclick="doLogout()">退出</button>
   </div>
@@ -179,7 +183,9 @@
   <nav>
     <div class="nav-h">功能导航</div>
     <div id="navItems"></div>
-    <div class="nav-tip">有问题？直接在<b>智能问答</b>里提问，7×24 小时为你解答学习支持相关问题。</div>
+    <div class="nav-tip">有问题？直接在<b>智能问答</b>里提问，7×24 小时为你解答学习支持相关问题。
+      <div style="margin-top:8px"><a href="/about" style="color:var(--brand);text-decoration:none;font-weight:600">项目说明与帮助 →</a></div>
+    </div>
   </nav>
   <main>
     <div id="hero"></div>
@@ -293,13 +299,19 @@ function renderChat(){
   content.innerHTML='<div class="panel chat"><div class="chat-body" id="chatBody">'+
     '<div class="welcome"><div class="wlogo">'+ICON.chat+'</div><h3>有什么可以帮你？</h3><p>输入你的问题，或点击下方常见问题快速了解。</p>'+
     '<div class="chips">'+FAQS.map(q=>'<button class="chip" onclick="askQuestion(this.textContent)">'+esc(q)+'</button>').join('')+'</div></div>'+
-    '</div><div class="chat-input"><textarea id="chatText" placeholder="请输入你的问题，例如：如何申请学习辅导？" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>'+
-    '<button class="btn" onclick="sendChat()">发送</button></div><div class="chat-note">智能回答仅供参考，具体情况请以工作人员的确认为准。</div></div>';
+    '</div><div class="chat-input"><textarea id="chatText" placeholder="请输入你的问题，例如：如何申请学习辅导？" oninput="updateSendBtn()" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>'+
+    '<button class="btn" id="chatSend" onclick="sendChat()" disabled>发送</button></div><div class="chat-note">智能回答仅供参考，具体情况请以工作人员的确认为准；<a href="/about" style="color:var(--brand);text-decoration:none">查看项目说明</a>。</div></div>';
+  updateSendBtn();
+}
+function updateSendBtn(){
+  const box=document.getElementById('chatText'),btn=document.getElementById('chatSend');
+  if(box&&btn)btn.disabled=box.value.trim().length===0;
 }
 function sendChat(){
   const box=document.getElementById('chatText');if(!box)return;
-  const q=box.value.trim();if(!q)return;
-  box.value='';askQuestion(q);
+  const q=box.value.trim();
+  if(!q){toast('请输入你的问题后再发送');box.focus();return}
+  box.value='';updateSendBtn();askQuestion(q);
 }
 async function askQuestion(q){
   const body=document.getElementById('chatBody');if(!body)return;
@@ -315,7 +327,12 @@ async function askQuestion(q){
     if(d.ok){
       const a=d.data||{};let text=esc(a.answer||'暂无答复');
       const src=(a.sources||[]).slice(0,3);
-      if(src.length)text+='<div class="src"><b>参考：</b>'+src.map(s=>esc(s.title||s.ref||'知识条目')).join(' · ')+'</div>';
+      let foot='';
+      if(a.basis)foot+='<div>'+esc(a.basis)+'</div>';
+      if(src.length)foot+='<div>参考：'+src.map(s=>esc(s.title||'知识条目')).join(' · ')+'</div>';
+      foot+=a.model_invoked?'<div>本次回答由已配置的大模型生成，并经过红线审查</div>':'<div>回答来自站内已审定的资料</div>';
+      if(a.elapsed_ms!==undefined)foot+='<div style="opacity:.72">本次生成耗时 '+esc(String(a.elapsed_ms))+' ms</div>';
+      text+='<div class="src"><b>回答依据：</b>'+foot+'</div>';
       appendMsg('bot',text,true);
     }else{
       appendMsg('bot','<span style="color:var(--err)">'+(esc((d.error&&d.error.msg)||'回答失败，请稍后重试'))+'</span>',true);
@@ -503,9 +520,11 @@ function renderMyRequests(data){
   if(!items.length){box.innerHTML='<div class="empty">还没有求助记录。填写上方“提交求助”后，内容会保存在这里。</div>';return}
   box.innerHTML=items.map(r=>{
     const time=String(r.created_at||'').replace('T',' ').slice(0,16);
+    const rt=String(r.replied_at||'').replace('T',' ').slice(0,16);
+    const reply=r.reply?('<div class="reply"><div class="rh">工作人员回复 · '+esc(r.handler||'工作人员')+(rt?(' · '+esc(rt)):'')+'</div>'+esc(r.reply)+'</div>'):'';
     return'<div class="ticket"><span class="bid">'+esc(r.id||'')+'</span><span class="st">'+esc(r.status||'待回复')+'</span>'+
       '<div class="meta">'+esc(r.category||'求助')+(time?(' · '+esc(time)):'')+'</div>'+
-      '<div class="content">'+esc(r.content||'')+'</div></div>';
+      '<div class="content">'+esc(r.content||'')+'</div>'+reply+'</div>';
   }).join('');
 }
 // 管理员：动态加入"用户管理"导航（普通用户不会调用此函数）
@@ -551,21 +570,74 @@ async function loadUsers(){
 // 管理员查看指定用户提交的完整求助内容
 async function viewUser(name){
   const panel=document.getElementById('userDetail');const box=document.getElementById('detailBody');if(!panel||!box)return;
+  window._lastViewUser=name;  // 处理完回复后刷新当前用户
   panel.style.display='block';box.innerHTML='<div class="empty">加载中…</div>';
   try{
     const r=await fetch(withShare(ACTION_URL),{method:'POST',headers:actionHeaders(),body:JSON.stringify({action:'admin_help_requests',params:{name:name}})});
     const d=await r.json();
     if(!d.ok){box.innerHTML='<div style="color:var(--err)">'+esc((d.error&&d.error.msg)||'加载失败')+'</div>';return}
     const items=d.data.items||[];
-    box.innerHTML='<div class="u-name" style="margin-bottom:8px">'+esc(name)+' · 共 '+esc(String(d.data.total||0))+' 条求助记录</div>'+
+    box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
+      '<div class="u-name">'+esc(name)+' · 共 '+esc(String(d.data.total||0))+' 条求助记录</div>'+
+      '<button class="btn-ghost" onclick="showQaStatus()">问答通道状态</button></div>'+
       (items.length?('<div class="q-list">'+items.map(r=>{
         const time=String(r.created_at||'').replace('T',' ').slice(0,16);
+        const rt=String(r.replied_at||'').replace('T',' ').slice(0,16);
+        const reply=r.reply?('<div class="reply"><div class="rh">已有回复 · '+esc(r.handler||'工作人员')+(rt?(' · '+esc(rt)):'')+'</div>'+esc(r.reply)+'</div>'):'';
         return'<div class="ticket"><span class="bid">'+esc(r.id||'')+'</span><span class="st">'+esc(r.status||'待回复')+'</span>'+
           '<div class="meta">'+esc(r.category||'求助')+(time?(' · '+esc(time)):'')+'</div>'+
-          '<div class="content">'+esc(r.content||'')+'</div></div>';
+          '<div class="content">'+esc(r.content||'')+'</div>'+reply+
+          '<div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">'+
+            '<button class="btn-ghost" onclick="openReply(\''+esc(r.id||'')+'\',\'处理中\')">标记处理中</button>'+
+            '<button class="btn-ghost" onclick="openReply(\''+esc(r.id||'')+'\',\'已回复\')">回复</button>'+
+            '<button class="btn-ghost" onclick="openReply(\''+esc(r.id||'')+'\',\'已关闭\')">关闭</button>'+
+          '</div></div>';
       }).join('')+'</div>'):'<div class="empty">该用户还没有提交求助内容</div>');
     panel.scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){box.innerHTML='<div style="color:var(--err)">网络异常，请稍后重试</div>'}
+}
+
+// 工作人员人工处理求助：状态只能由人推进，系统不自动联系学生
+function openReply(id,preset){
+  const mask=document.getElementById('detailModal');if(!mask)return;
+  document.getElementById('detailTitle').textContent='处理求助 · '+id;
+  document.getElementById('detailBody').innerHTML=
+    '<div style="font-size:12.5px;color:var(--ink3);margin-bottom:14px">处理动作由工作人员人工确认后保存，系统不会自动联系学生或替你做决定。</div>'+
+    '<div class="inputs" style="margin-bottom:14px">'+
+      '<div class="row"><label>处理状态</label><select id="replyStatus">'+
+        '<option value="处理中">标记为处理中</option><option value="已回复" selected>回复并提交</option><option value="已关闭">关闭该求助</option>'+
+      '</select></div>'+
+      '<div class="row" style="align-items:flex-start"><label style="padding-top:7px">回复内容</label>'+
+        '<textarea id="replyText" rows="5" placeholder="请写下给这位同学的回复…"></textarea></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px"><button class="btn" onclick="submitReply(\''+esc(id)+'\')">保存处理</button>'+
+    '<button class="btn-ghost" onclick="closeDetail()">取消</button></div>'+
+    '<div id="replyHint" style="font-size:12px;color:var(--ink3);margin-top:10px">回复与状态会立即对提交者可见。</div>';
+  const sel=document.getElementById('replyStatus');if(sel)sel.value=preset||'已回复';
+  mask.classList.add('on');
+}
+async function submitReply(id){
+  const status=(document.getElementById('replyStatus')||{}).value||'已回复';
+  const content=(document.getElementById('replyText')||{}).value||'';
+  const hint=document.getElementById('replyHint');
+  if((status==='已回复'||status==='已关闭')&&content.trim().length<2){
+    if(hint){hint.textContent='请填写回复内容（至少 2 个字）';hint.style.color='var(--err)'}return;
+  }
+  try{
+    const r=await fetch(withShare(ACTION_URL),{method:'POST',headers:actionHeaders(),body:JSON.stringify({action:'admin_help_reply',params:{id:id,content:content,status:status}})});
+    const d=await r.json();
+    if(!d.ok){if(hint){hint.textContent=(d.error&&d.error.msg)||'处理失败';hint.style.color='var(--err)'}return}
+    closeDetail();toast('已保存：'+d.data.status);
+    if(window._lastViewUser)await viewUser(window._lastViewUser);
+  }catch(e){if(hint){hint.textContent='网络异常，请稍后重试';hint.style.color='var(--err)'}}
+}
+async function showQaStatus(){
+  try{
+    const r=await fetch(withShare(ACTION_URL),{method:'POST',headers:actionHeaders(),body:JSON.stringify({action:'admin_qa_status',params:{}})});
+    const d=await r.json();
+    if(!d.ok){toast((d.error&&d.error.msg)||'查询失败');return}
+    openDetail('问答通道状态',d.data);
+  }catch(e){toast('网络异常，请稍后重试')}
 }
 
 async function doLogout(){

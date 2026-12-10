@@ -76,6 +76,7 @@ paths:
   accounts_store: data/state/accounts.json
   user_activity: data/state/user_activity.json
   help_requests_store: data/state/help_requests.json
+  qa_calls_log: data/state/qa_calls.jsonl
 model:
   # 是否调用本地模型；false 时用离线规则建议，保证无模型环境也能跑通
   enabled: false
@@ -99,15 +100,21 @@ model:
   offline_fallback: false
 # ⑦ 智能问答专用大模型：面向顾客自由问答，走 OpenAI 兼容 chat/completions；密钥从环境变量读取，绝不写进配置
 llm_qa:
-  # 是否启用大模型自由问答；false 时只用已审定 FAQ + 知识库，保证无密钥也能跑
+  # 是否启用大模型自由问答；false 时按「已审定 FAQ → 学习知识库 → 明确兜底」作答，保证无密钥也能跑
   enabled: false
-  # 兼容接口地址，由部署方填写（如 https://api.deepseek.com/v1/chat/completions）
+  # openai = OpenAI 兼容 chat/completions；ollama = Ollama 原生 /api/chat（自动关闭思考，保证正文不为空）
+  provider: openai
+  # 接口地址由部署方填写；本地 Ollama 原生接口填 http://127.0.0.1:11434/api/chat
   base_url: ""
   # 模型名，由部署方填写
   model_name: ""
   # 密钥环境变量名；密钥只从环境变量读取，不写入配置文件
   api_key_env: LSA_QA_API_KEY
-  timeout_seconds: 30
+  # 本地模型无需密钥时改为 false；云端密钥模式保持 true
+  api_key_required: true
+  # 部署时可用环境变量覆盖以上配置：LSA_QA_ENABLED / LSA_QA_PROVIDER / LSA_QA_BASE_URL /
+  # LSA_QA_MODEL / LSA_QA_API_KEY_REQUIRED / LSA_QA_TIMEOUT / LSA_QA_API_KEY_NAME
+  timeout_seconds: 60
   temperature: 0.3
   max_tokens: 512
 pilot:

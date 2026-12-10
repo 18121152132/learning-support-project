@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>项目说明 · 学习支持协作智能体</title>
+<style>
+  :root{--brand:#4f6ef7;--brand2:#7c5cff;--ink:#1b2140;--ink2:#5a6486;--ink3:#98a1bd;--line:#e8ebf3;--soft:#eef1ff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fc;color:var(--ink);font-size:14px;line-height:1.8}
+  header{height:64px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 26px;gap:12px;position:sticky;top:0;z-index:5}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff}
+  .logo svg{width:20px;height:20px}
+  .t{font-weight:700;font-size:15px}
+  .head-r{margin-left:auto;display:flex;gap:10px}
+  a.btn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:9px;padding:7px 14px;font-size:12.5px;text-decoration:none}
+  a.btn:hover{border-color:var(--brand);color:var(--brand)}
+  a.btn.pri{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 24px 64px}
+  .hero{background:linear-gradient(120deg,#4f6ef7,#7c5cff);color:#fff;border-radius:18px;padding:34px 36px;margin-bottom:22px;box-shadow:0 12px 32px rgba(79,110,247,.22)}
+  .hero h1{margin:0 0 8px;font-size:26px}
+  .hero p{margin:0;color:rgba(255,255,255,.88);font-size:14px;max-width:680px}
+  .notice{background:#fff;border:1px solid #dbe2ff;border-left:4px solid var(--brand);border-radius:12px;padding:14px 18px;margin-bottom:24px;color:var(--ink2);font-size:13px}
+  h2{font-size:18px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--brand)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 2px 10px rgba(30,45,90,.03)}
+  .card h3{margin:0 0 10px;font-size:15px;color:var(--brand)}
+  .card p,.card li{color:var(--ink2);font-size:13px;margin:0 0 8px}
+  .card ul,.card ol{padding-left:20px;margin:6px 0}
+  .tag{display:inline-block;background:var(--soft);color:var(--brand);border-radius:20px;padding:2px 10px;font-size:11.5px;margin:0 6px 6px 0}
+  code{background:#f3f5fa;border-radius:5px;padding:2px 6px;font-size:12px;color:#3a4a7a}
+  a{color:var(--brand)}
+  .foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink3);font-size:12px;text-align:center}
+  @media(max-width:640px){.hero{padding:26px 22px}.wrap{padding:22px 16px 48px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c-4.4 0-8 2.9-8 6.5 0 2.1 1.2 4 3.1 5.2-.2 1.3-1 2.4-2.1 3.1 1.9.1 3.7-.5 5.1-1.6.6.1 1.2.2 1.9.2 4.4 0 8-2.9 8-6.9s-3.6-6.5-8-6.5z"/><path d="M9 9.4h6M9 12.4h3.6"/></svg></div>
+  <div class="t">学习支持协作智能体 · 项目说明</div>
+  <div class="head-r"><a class="btn" href="/">首页</a><a class="btn pri" href="/login">进入系统</a></div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>项目说明与使用指南</h1>
+    <p>这里集中列出项目简介、使用说明、运行步骤、依赖清单、部署地址、测试方法、已知局限与服务红线，方便第一次接触本系统的人按图索骥、独立复现。</p>
+  </div>
+
+  <div class="notice">普通使用者只看「项目简介」「使用说明」即可；「运行步骤 / 依赖清单 / 测试方法」是给老师、评阅与二次开发者复现项目用的技术信息。</div>
+
+  <h2>一、给使用者的说明</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>项目简介</h3>
+      <p>「学习支持与辅导协作智能体系统」面向学习者提供三块服务：<b>智能问答</b>、<b>我的求助</b>、<b>学习知识库</b>；工作人员可在后台人工回复求助并推进处理状态。</p>
+      <p>选题方向：学习支持与辅导协作。技术栈：FastAPI + Python 3.11+ + 原生 HTML/CSS/JS + harness 回放壳，零数据库、零外部中间件。</p>
+      <p><span class="tag">智能问答</span><span class="tag">求助归集</span><span class="tag">30 篇知识库</span><span class="tag">人工处理端</span></p>
+    </div>
+    <div class="card">
+      <h3>使用说明</h3>
+      <ol>
+        <li>打开首页，点「立即注册」，用手机号与大于 6 位的密码注册。</li>
+        <li>登录后进入工作台：左侧导航可切换智能问答、我的求助、知识库。</li>
+        <li>智能问答输入问题即可；答案会标明依据（常见问题 / 学习知识库 / 资料未覆盖）。</li>
+        <li>「提交求助」填写类型与内容；点「我的求助 → 查看」可看到编号、状态与工作人员回复。</li>
+        <li>知识库可按关键词检索，并可跳转第三方网页继续查阅。</li>
+        <li>管理员登录后多出「用户管理」，可查看全部求助、人工回复与推进状态。</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>二、项目复现信息（README 六件套）</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>运行步骤</h3>
+      <ol>
+        <li>准备 Python 3.11 及以上版本。</li>
+        <li>安装依赖：<code>python -m pip install -r requirements.txt</code></li>
+        <li>初始化账号：<code>python scripts/init_accounts.py</code>（首次运行会自动建目录与文件）。</li>
+        <li>启动服务：<code>python server.py</code>，浏览器打开 <code>http://127.0.0.1:8765/</code>。</li>
+        <li>线上部署时平台注入 <code>PORT</code> 环境变量，服务自动绑定 <code>0.0.0.0</code>。</li>
+      </ol>
+      <p>配置文件为项目根 <code>config.yaml</code>，可用 <code>LSA_CONFIG</code> 指定其他路径。</p>
+    </div>
+    <div class="card">
+      <h3>依赖清单</h3>
+      <ul>
+        <li>FastAPI ≥ 0.110、&lt; 1.0（Web 框架）</li>
+        <li>uvicorn ≥ 0.27、&lt; 1.0（ASGI 服务器）</li>
+        <li>Python 标准库：配置解析、JSON 原子存储、PBKDF2 密码哈希、HMAC 会话、审计链、harness 回放</li>
+        <li>前端：原生 HTML / CSS / JavaScript，无构建工具、无第三方前端库</li>
+        <li>大模型通道为可选项：未配置时自动走离线资料问答，不依赖任何外部服务</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>部署地址</h3>
+      <p>线上体验（测试当天可访问）：<br/><a href="https://learning-support-agent.app.workbuddy.host/?sharecode=QMWX2K5PS2" target="_blank" rel="noopener noreferrer">https://learning-support-agent.app.workbuddy.host/?sharecode=QMWX2K5PS2</a></p>
+      <p>源码仓库：<br/><a href="https://github.com/18121152132/learning-support-project" target="_blank" rel="noopener noreferrer">https://github.com/18121152132/learning-support-project</a></p>
+      <p>分享链接由 WorkBuddy 平台提供；带 sharecode 可正常打开，去掉分享码时平台可能返回访问受限提示。</p>
+    </div>
+    <div class="card">
+      <h3>测试方法</h3>
+      <ul>
+        <li><code>python scripts/verify.py</code> — 主流程与红线回归</li>
+        <li><code>python scripts/verify_auth.py</code> — 注册登录、求助持久化与账户隔离</li>
+        <li><code>python scripts/verify_library.py</code> — 学习知识库检索与外链</li>
+        <li><code>python scripts/verify_fixes.py</code> — 自测报告不通过项的复测</li>
+        <li><code>python -m harness</code> — 隔离回放与红线门禁；另可用 <code>node --check</code> 校验前端脚本</li>
+      </ul>
+      <p>接口统一返回 <code>{"ok": bool, "data": ..., "error": {"code","msg"}}</code>；浏览器访问错误路径会显示友好的 404 页面。</p>
+    </div>
+    <div class="card">
+      <h3>已知局限</h3>
+      <ul>
+        <li>线上默认使用站内已审定的资料作答，不产生外部模型调用；系统已具备真实模型调用能力（本机 Ollama 实测通过，见项目文档中的「模型调用证据」），部署方注入云端模型地址后即可在线上启用。回答会如实标明依据与是否由模型生成。</li>
+        <li>知识库只覆盖通用学习方法与流程，不包含任何具体学校的实时信息（如馆舍开放时间、收费标准）。</li>
+        <li>系统不含真实学生行为数据，也不对任何个人做评价、打分或定性。</li>
+        <li>演示级账号与会话基于本机文件存储，未接组织统一认证与并发数据库。</li>
+        <li>外部网页由第三方网站提供，点开后会离开本系统。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>服务红线</h3>
+      <ul>
+        <li>不自动联系学生：任何联系都必须由工作人员人工确认。</li>
+        <li>不评分、不定性：敏感属性不用于判断，模型输出也会做文本级红线扫描。</li>
+        <li>不编造：资料里没有依据时如实说明，不拼接弱相关内容凑答案。</li>
+        <li>求助状态只能由工作人员人工推进，系统不自动替用户做决定。</li>
+        <li>知识库与规则文本不构成任何个人的行为证据。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">学习支持协作智能体 · 项目说明页　|　<a href="/">返回首页</a>　|　<a href="/login">登录 / 注册</a></div>
+</div>
+</body>
+</html>

@@ -13,7 +13,36 @@ from app.auth import AuthService  # 登录认证服务：手机号+密码与会�
 from app.config_loader import get  # 路由前缀、健康路径、ASGI 参数均来自 config.yaml
 from app.help_requests import HelpRequestService  # 用户求助：内容完整落盘、按账户隔离、管理员可查看
 from app.learning_library import LearningLibrary  # 学习知识库：分类文章、关键词检索与站外网页入口
+from app.qa import qa_status as qa_status_view  # 问答模型通道状态（仅管理员核查）
 from app.response import fail, is_ok, ok, wrap_exception  # 统一返回结构
+
+# 浏览器访问不存在的路径时返回友好页面（接口调用仍返回统一 JSON 契约，不暴露内部路径）
+_NOT_FOUND_PAGE = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>页面不存在 · 学习支持协作智能体</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#1b2140;background:radial-gradient(700px 500px at 20% 20%,rgba(124,92,255,.14),transparent 60%),
+    radial-gradient(680px 480px at 82% 80%,rgba(79,110,247,.14),transparent 60%),#f6f8ff}
+  .card{width:100%;max-width:520px;background:#fff;border:1px solid #e8ebf3;border-radius:20px;
+    padding:44px 40px;text-align:center;box-shadow:0 16px 44px rgba(30,45,90,.09)}
+  .code{font-size:64px;font-weight:800;letter-spacing:4px;line-height:1;
+    background:linear-gradient(135deg,#4f6ef7,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{margin:18px 0 8px;font-size:22px}
+  p{margin:0 0 28px;color:#5a6486;font-size:14px;line-height:1.8}
+  a{display:inline-block;text-decoration:none;border-radius:11px;padding:12px 26px;font-size:14px;font-weight:600;margin:0 5px}
+  .primary{background:linear-gradient(135deg,#4f6ef7,#7c5cff);color:#fff}
+  .ghost{border:1px solid #d9def0;color:#5a6486;background:#fff}
+  a:hover{transform:translateY(-2px)}
+  .foot{margin-top:26px;font-size:12px;color:#98a1bd}
+</style></head><body>
+<div class="card"><div class="code">404</div><h1>这个页面找不到了</h1>
+<p>你访问的地址不存在或已经调整。可以回到首页重新进入系统，<br/>登录后继续使用智能问答、我的求助和学习知识库。</p>
+<a class="primary" href="/">返回首页</a><a class="ghost" href="/login">去登录</a>
+<div class="foot">学习支持协作智能体</div></div></body></html>"""
 
 
 def _identity(request):  # 从请求头读取操作人与岗位
@@ -151,6 +180,9 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
         失败时的行为：不抛异常；404 返回 NOT_FOUND，其余按 HTTP_ERROR 返回。
         """
         code = "NOT_FOUND" if exc.status_code == 404 else "HTTP_ERROR"  # 区分未知路由与其他 HTTP 错误
+        wants_html = "text/html" in request.headers.get("accept", "")  # 浏览器访问
+        if exc.status_code == 404 and wants_html:  # 浏览器给友好页面，接口调用仍走统一 JSON
+            return HTMLResponse(content=_NOT_FOUND_PAGE, status_code=404)
         return _json_result(fail(code, str(exc.detail)), exc.status_code)  # 契约不破
 
     @app.exception_handler(RequestValidationError)  # 框架参数校验异常
@@ -196,6 +228,7 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
     landing_html = _read_page("landing.html")  # 启动页：居中标题 + 登录按钮
     login_html = _read_page("login.html")  # 登录页：手机号 + 密码表单
     console_html = _read_page("index.html")  # 控制台：登录后可用的操作页
+    about_html = _read_page("about.html")  # 项目说明页：README 六件套的站内入口
 
     def _session(request):  # 从 Cookie 解析会话
         """
@@ -216,7 +249,7 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
         wants_html = "text/html" in accept  # 浏览器访问才返回网页
         if wants_html and landing_html:  # 启动页可用
             return HTMLResponse(content=landing_html)  # 返回启动页
-        overview = {"name": get(config, "service.name", ""), "framework": "fastapi", "config_version": get(config, "service.config_version"), "health": health_path, "api_prefix": prefix, "endpoints": [health_path, prefix + "/status", prefix + "/cycle", prefix + "/tickets", prefix + "/knowledge/query", prefix + "/rag/query", prefix + "/wiki/list", prefix + "/saas/tenants", prefix + "/auth/register", prefix + "/auth/login", prefix + "/auth/logout", prefix + "/auth/me"], "console": "/login" if landing_html else None, "note": "本系统仅提示不自动执行；联系学生须人工确认，知识库不构成行为证据"}  # 静态概览
+        overview = {"name": get(config, "service.name", ""), "framework": "fastapi", "config_version": get(config, "service.config_version"), "health": health_path, "api_prefix": prefix, "endpoints": [health_path, prefix + "/status", prefix + "/cycle", prefix + "/tickets", prefix + "/knowledge/query", prefix + "/rag/query", prefix + "/wiki/list", prefix + "/saas/tenants", prefix + "/auth/register", prefix + "/auth/login", prefix + "/auth/logout", prefix + "/auth/me", prefix + "/ask", prefix + "/help/submit", prefix + "/help/mine", prefix + "/admin/users", prefix + "/admin/user-requests", prefix + "/admin/help-requests", prefix + "/admin/help-reply", prefix + "/qa/status", prefix + "/console/action"], "console": "/login" if landing_html else None, "docs": "/about" if about_html else None, "note": "本系统仅提示不自动执行；联系学生须人工确认，知识库不构成行为证据"}  # 静态概览
         return _json_result(ok(overview))  # 返回统一结构
 
     @app.get("/login")  # 登录页
@@ -229,6 +262,17 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
         if not login_html:  # 文件缺失
             return _json_result(fail("NOT_FOUND", "登录页资源缺失"), 404)  # 统一失败
         return HTMLResponse(content=login_html)  # 返回登录页
+
+    @app.get("/about")  # 项目说明页：站内可查的 README 六件套入口
+    async def about_page():  # 返回项目说明
+        """
+        入参：无。
+        出参：HTMLResponse 项目说明页；文件缺失时返回统一结构失败。
+        失败时的行为：网页缺失返回 NOT_FOUND 统一结构，不返回空白页。
+        """
+        if not about_html:  # 文件缺失
+            return _json_result(fail("NOT_FOUND", "说明页资源缺失"), 404)  # 统一失败
+        return HTMLResponse(content=about_html)  # 返回项目说明页
 
     @app.get("/console")  # 控制台页（需登录门禁）
     async def console_page(request: Request):  # 校验会话后返回控制台
@@ -368,6 +412,37 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
             return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
         name = str(request.query_params.get("name") or "")  # 可选姓名过滤
         return _json_result(help_requests.admin_requests(session["data"], name or None))  # 管理员门禁在求助层
+
+    @app.post(prefix + "/admin/help-reply")  # 工作人员：人工回复并推进求助状态
+    async def admin_help_reply(request: Request):  # 人工处理求助（D5）
+        """
+        入参：request（管理员会话 Cookie + body 含 id/content/status）。
+        出参：JSONResponse 统一结构；成功 data 含编号、状态、回复与时间。
+        失败时的行为：非管理员、编号不存在、状态非法或缺回复内容均返回对应失败结构；
+                      状态只能由工作人员人工推进，系统不自动联系学生。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        try:  # 解析请求体
+            body = await _body(request)  # 复用 JSON 解析
+        except ValueError as exc:  # 非法请求体
+            return _json_result(fail("INVALID_REQUEST", str(exc)), 400)  # 统一失败
+        return _json_result(help_requests.reply(session["data"], body.get("id"), body.get("content"), body.get("status")))  # 管理员门禁在求助层
+
+    @app.get(prefix + "/qa/status")  # 问答模型通道状态（管理员核查，不面向普通顾客）
+    async def qa_status(request: Request):  # 查看是否真实调用模型与最近调用日志
+        """
+        入参：request（管理员会话 Cookie）。
+        出参：JSONResponse 统一结构；data 含 enabled/model/endpoint_configured/api_key_present/recent_calls。
+        失败时的行为：未登录或非管理员拒绝；日志只含脱敏摘要，不回传密钥或完整地址。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        if str(session["data"].get("user_type") or "") != "admin":  # 仅管理员
+            return _json_result(fail("FORBIDDEN", "仅管理员可查看问答通道状态"), 403)  # 统一拒绝
+        return _json_result(qa_status_view(config))  # 输出状态与脱敏日志
 
     @app.get(prefix + "/status")  # 系统状态
     async def status(request: Request):  # 查看试点状态
@@ -655,7 +730,7 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
         params = body.get("params")  # 参数对象
         if not isinstance(params, dict):  # 参数非对象时按空处理
             params = {}  # 降级为空对象，不猜测意图
-        session_actions = ("admin_users", "admin_user_requests", "help_submit", "help_mine", "admin_help_requests", "library_search", "library_detail")  # 仅凭会话判定的动作
+        session_actions = ("admin_users", "admin_user_requests", "help_submit", "help_mine", "admin_help_requests", "admin_help_reply", "admin_qa_status", "library_search", "library_detail")  # 仅凭会话判定的动作
         if action in session_actions:  # 管理员与求助动作：不读业务身份头，避免前端接触内部身份字段
             session = _session(request)  # 解析会话 Cookie
             if not is_ok(session):  # 未登录
@@ -675,6 +750,12 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
                 return _json_result(library.search(session["data"], params.get("keyword"), params.get("category")))  # 关键词与分类过滤
             if action == "library_detail":  # 学习知识库详情
                 return _json_result(library.detail(session["data"], params.get("id")))  # 按文章编号取全文
+            if action == "admin_help_reply":  # 工作人员人工回复并推进状态
+                return _json_result(help_requests.reply(session["data"], params.get("id"), params.get("content"), params.get("status")))  # 管理员门禁在求助层
+            if action == "admin_qa_status":  # 问答模型通道状态（管理员核查）
+                if str(session["data"].get("user_type") or "") != "admin":  # 仅管理员
+                    return _json_result(fail("FORBIDDEN", "仅管理员可查看问答通道状态"), 403)  # 统一拒绝
+                return _json_result(qa_status_view(config))  # 输出状态与脱敏日志
             return _json_result(help_requests.admin_requests(session["data"], params.get("name")))  # 管理员全部求助
         mapped = ACTION_MAP.get(action)  # 白名单查找，绝不路由到任意内部路径
         if not mapped:  # 未知动作

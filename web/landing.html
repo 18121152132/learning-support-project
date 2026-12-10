@@ -52,6 +52,9 @@
     padding:14px 32px;border-radius:14px;background:rgba(255,255,255,.8);transition:all .18s ease;
   }
   .btn-ghost:hover{border-color:var(--brand);color:var(--brand);background:#fff}
+  .docs-link{margin:28px 0 0;font-size:13px;color:var(--ink3)}
+  .docs-link a{color:var(--brand);text-decoration:none;font-weight:600}
+  .docs-link a:hover{text-decoration:underline}
   .badge-top{
     position:absolute;top:28px;left:32px;z-index:1;display:flex;align-items:center;gap:9px;
     font-size:13px;color:var(--ink2);font-weight:600;letter-spacing:.3px;
@@ -82,6 +85,7 @@
     <button class="btn-primary" onclick="goLogin()">登 录</button>
     <button class="btn-ghost" onclick="goLogin('register')">立即注册</button>
   </div>
+  <p class="docs-link"><a href="/about">项目说明 · 使用指南 · 部署与复现信息 →</a></p>
 </div>
 
 <script>
