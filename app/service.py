@@ -1,6 +1,6 @@
 """服务编排模块：把采集、识别、交接、建议、安全审查、人工确认、停止条件串成一条可审计链路。"""  # 模块说明：智能体/工具边界的执行层
 # 所有对外方法返回统一结构，失败时业务状态保持不变（append-only）
-from app import advisor, confirmation, handoff, ingest, identify, knowledge, rag, saas, stop, wiki  # 引入各业务环节模块与本地知识库/RAG/Wiki/SaaS
+from app import advisor, confirmation, handoff, ingest, identify, knowledge, qa, rag, saas, stop, wiki  # 引入各业务环节模块与本地知识库/RAG/Wiki/SaaS/智能问答
 from app.audit import AuditTrail  # 审计留痕
 import os  # 只检查密钥环境变量是否存在，不读取也不回传其值
 import urllib.request  # 探测配置提供的本地模型健康地址
@@ -334,6 +334,17 @@ class AgentService:  # 业务编排服务
         key_env = str(get(self.config, "model.api_key_env", "") or "")  # 密钥变量名来自配置
         api_key_present = bool(os.environ.get(key_env, "")) if key_env else False  # 只判存在，不取值
         return ok({"enabled": bool(get(self.config, "model.enabled", False)), "provider": get(self.config, "model.provider", ""), "model_name": get(self.config, "model.model_name", ""), "base_url_configured": bool(get(self.config, "model.base_url", "")), "health_url_configured": bool(health_url), "reachable": reachable, "api_key_present": api_key_present, "offline_fallback": bool(get(self.config, "model.offline_fallback", False)), "prompt_template_configured": bool(get(self.config, "paths.prompt_template", ""))})  # 返回状态位，不泄漏密钥
+
+    def ask(self, question, actor, role):  # 智能问答：面向学习者的知识问答，只读门禁，绝不涉及学生行为数据
+        """
+        入参：question（学习者提问）、actor、role。
+        出参：统一结构；data 含 answer/sources/faq。
+        失败时的行为：未授权或空问题返回失败结构；只答通用知识，不对任何学习者定性、不充当行为证据。
+        """
+        gate = self._guard(actor, role, "view_status")  # 复用只读门禁，所有登录角色可问
+        if not is_ok(gate):  # 未通过
+            return gate  # 返回失败
+        return qa.answer(question, self.config)  # 交给问答模块，绝不带入业务状态或学生数据
 
     def rag_query(self, query, actor, role):  # ③ RAG 规则上下文检索
         """

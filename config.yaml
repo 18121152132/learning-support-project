@@ -21,6 +21,15 @@ api:
   # 对外接口路由前缀与健康检查路径
   prefix: /api/v1
   health_path: /health
+auth:
+  # 登录认证：手机号+密码；会话签名密钥运行时生成不落盘，密码只存加盐哈希
+  enabled: true
+  session_ttl_seconds: 28800
+  pbkdf2_iterations: 120000
+  cookie_name: lsa_session
+  password_min_length: 7
+  # 预设管理员手机号：该手机号登录即为管理员，可查看所有用户；密码只存哈希不写配置
+  admin_phone: "13900000000"
 harness:
   # 智能体运行壳：逐用例隔离状态，回放结果写入报告文件
   enabled: true
@@ -59,8 +68,14 @@ paths:
   knowledge_sources: data/knowledge/sources
   knowledge_graph: data/knowledge/graph.json
   knowledge_wiki: data/knowledge/wiki.json
+  knowledge_faq: data/knowledge/faq.json
+  learning_library: data/knowledge/library.json
   prompt_template: data/prompts/suggestion.txt
+  qa_system_prompt: data/prompts/qa_system.txt
   saas_store: data/state/saas.json
+  accounts_store: data/state/accounts.json
+  user_activity: data/state/user_activity.json
+  help_requests_store: data/state/help_requests.json
 model:
   # 是否调用本地模型；false 时用离线规则建议，保证无模型环境也能跑通
   enabled: false
@@ -82,6 +97,19 @@ model:
   think: false
   # 模型失败时是否允许显式标注的离线规则降级；false 表示直接报错，绝不静默冒充模型输出
   offline_fallback: false
+# ⑦ 智能问答专用大模型：面向顾客自由问答，走 OpenAI 兼容 chat/completions；密钥从环境变量读取，绝不写进配置
+llm_qa:
+  # 是否启用大模型自由问答；false 时只用已审定 FAQ + 知识库，保证无密钥也能跑
+  enabled: false
+  # 兼容接口地址，由部署方填写（如 https://api.deepseek.com/v1/chat/completions）
+  base_url: ""
+  # 模型名，由部署方填写
+  model_name: ""
+  # 密钥环境变量名；密钥只从环境变量读取，不写入配置文件
+  api_key_env: LSA_QA_API_KEY
+  timeout_seconds: 30
+  temperature: 0.3
+  max_tokens: 512
 pilot:
   # 试点范围：两个班级、一个助教小组，超出范围须走审批
   classes: [CLASS-A, CLASS-B]

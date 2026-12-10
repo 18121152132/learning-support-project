@@ -5,12 +5,15 @@ from urllib.parse import unquote  # HTTP 头只允许 latin-1，中文身份须 
 
 from fastapi import FastAPI, Request  # 用户指定的 Web 框架与请求对象
 from fastapi.exceptions import RequestValidationError  # 框架参数校验异常，转成统一结构
-from fastapi.responses import HTMLResponse, JSONResponse  # 统一 JSON 响应对象与控制台网页响应
-from pathlib import Path  # 定位项目内的控制台网页文件
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse  # 统一 JSON 响应与网页/重定向响应
+from pathlib import Path  # 定位项目内的网页文件
 from starlette.exceptions import HTTPException as StarletteHTTPException  # 404/405 等路由异常
 
+from app.auth import AuthService  # 登录认证服务：手机号+密码与会话校验
 from app.config_loader import get  # 路由前缀、健康路径、ASGI 参数均来自 config.yaml
-from app.response import fail, ok, wrap_exception  # 统一返回结构
+from app.help_requests import HelpRequestService  # 用户求助：内容完整落盘、按账户隔离、管理员可查看
+from app.learning_library import LearningLibrary  # 学习知识库：分类文章、关键词检索与站外网页入口
+from app.response import fail, is_ok, ok, wrap_exception  # 统一返回结构
 
 
 def _identity(request):  # 从请求头读取操作人与岗位
@@ -76,6 +79,8 @@ def _dispatch_get(service, config, path, query, actor, role):  # 分发 GET 请�
         return service.knowledge_query(str(query.get("keyword") or ""), actor, role)  # 只读门禁
     if path == prefix + "/knowledge/graph":  # ③ 图谱统计（兼容原路由）
         return service.knowledge_graph(actor, role)  # 只读门禁
+    if path == prefix + "/ask":  # 智能问答：面向学习者的知识问答
+        return service.ask(str(query.get("question") or ""), actor, role)  # 只读门禁，绝不涉及学生行为数据
     if path == prefix + "/rag/query":  # ③ RAG 规则上下文检索
         return service.rag_query(str(query.get("query") or query.get("keyword") or ""), actor, role)  # 只读门禁
     if path == prefix + "/wiki/list":  # ③ Wiki 条目列表
@@ -132,6 +137,10 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
     """
     prefix = str(get(config, "api.prefix", "/api/v1"))  # 路由前缀来自配置
     health_path = str(get(config, "api.health_path", "/health"))  # 健康检查路径来自配置
+    auth = AuthService(config)  # 构造认证服务，供登录/注册/会话接口使用
+    help_requests = HelpRequestService(config)  # 构造求助服务，供用户提交与管理查看
+    library = LearningLibrary(config)  # 构造学习知识库，供控制台检索与查看
+    web_dir = Path(__file__).resolve().parent.parent / "web"  # 网页目录，来自项目结构
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)  # 关闭自动文档，演示级身份不对外暴露接口清单
 
     @app.exception_handler(StarletteHTTPException)  # 404/405 等路由级异常
@@ -171,28 +180,194 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
         """
         return _json_result(_dispatch_get(service, config, health_path, {}, "", ""))  # 复用同一分发逻辑
 
-    # 控制台网页：浏览器访问根路径时返回可操作的单页控制台；脚本/接口调用仍返回 JSON 概览
-    console_path = Path(__file__).resolve().parent.parent / "web" / "index.html"  # 网页文件位置，来自项目结构
-    console_html = ""  # 缓存网页正文，避免每次请求读盘
-    try:  # 构建时一次性读取，文件缺失时降级为空串
-        if console_path.is_file():  # 仅当文件存在时读取
-            console_html = console_path.read_text(encoding="utf-8")  # 按 UTF-8 读取网页
-    except OSError:  # 读盘失败不阻断服务启动
-        console_html = ""  # 降级为空串，根路径退回 JSON 概览
+    # 网页缓存：构建时一次性读取三个页面，避免每次请求读盘；文件缺失降级为空串
+    def _read_page(name):  # 读取单个网页正文
+        """
+        入参：name（网页文件名）。
+        出参：str，网页正文；文件缺失或读失败返回空串。
+        失败时的行为：不抛异常，资源异常由调用方降级处理。
+        """
+        try:  # 捕获读盘异常
+            path = web_dir / name  # 网页路径
+            return path.read_text(encoding="utf-8") if path.is_file() else ""  # 存在则读取
+        except OSError:  # 读盘失败
+            return ""  # 降级为空串
 
-    @app.get("/")  # 根路径：浏览器显示控制台，接口调用返回服务概览
+    landing_html = _read_page("landing.html")  # 启动页：居中标题 + 登录按钮
+    login_html = _read_page("login.html")  # 登录页：手机号 + 密码表单
+    console_html = _read_page("index.html")  # 控制台：登录后可用的操作页
+
+    def _session(request):  # 从 Cookie 解析会话
+        """
+        入参：request（Request 对象）。
+        出参：统一结构；成功时 data 含 actor/role/exp。
+        失败时的行为：无 Cookie 或无效会话返回失败结构，不抛异常。
+        """
+        return auth.verify(request.cookies.get(auth.cookie, ""))  # 校验会话 Cookie
+
+    @app.get("/")  # 根路径：浏览器显示启动页，接口调用返回服务概览
     async def index(request: Request):  # 按 Accept 头区分网页与接口
         """
         入参：request（依据 Accept 头区分浏览器与脚本访问）。
-        出参：浏览器返回 HTML 控制台；否则返回统一结构 JSON 概览。
-        失败时的行为：网页文件缺失或读取失败时退回 JSON 概览，不因静态资源异常而失败。
+        出参：浏览器返回启动页 HTML；否则返回统一结构 JSON 概览。
+        失败时的行为：网页文件缺失时退回 JSON 概览，不因静态资源异常而失败。
         """
         accept = request.headers.get("accept", "")  # 读取客户端可接受的内容类型
-        wants_html = "text/html" in accept and bool(console_html)  # 浏览器且网页可用才返回网页
-        if wants_html:  # 浏览器访问
-            return HTMLResponse(content=console_html)  # 直接返回缓存的单页控制台
-        overview = {"name": get(config, "service.name", ""), "framework": "fastapi", "config_version": get(config, "service.config_version"), "health": health_path, "api_prefix": prefix, "endpoints": [health_path, prefix + "/status", prefix + "/cycle", prefix + "/tickets", prefix + "/knowledge/query", prefix + "/rag/query", prefix + "/wiki/list", prefix + "/saas/tenants"], "console": "/?sharecode=<分享码>" if console_html else None, "note": "本系统仅提示不自动执行；联系学生须人工确认，知识库不构成行为证据"}  # 静态概览，避免线上根路径 404
+        wants_html = "text/html" in accept  # 浏览器访问才返回网页
+        if wants_html and landing_html:  # 启动页可用
+            return HTMLResponse(content=landing_html)  # 返回启动页
+        overview = {"name": get(config, "service.name", ""), "framework": "fastapi", "config_version": get(config, "service.config_version"), "health": health_path, "api_prefix": prefix, "endpoints": [health_path, prefix + "/status", prefix + "/cycle", prefix + "/tickets", prefix + "/knowledge/query", prefix + "/rag/query", prefix + "/wiki/list", prefix + "/saas/tenants", prefix + "/auth/register", prefix + "/auth/login", prefix + "/auth/logout", prefix + "/auth/me"], "console": "/login" if landing_html else None, "note": "本系统仅提示不自动执行；联系学生须人工确认，知识库不构成行为证据"}  # 静态概览
         return _json_result(ok(overview))  # 返回统一结构
+
+    @app.get("/login")  # 登录页
+    async def login_page():  # 返回登录表单
+        """
+        入参：无。
+        出参：HTMLResponse 登录页；文件缺失时返回统一结构失败。
+        失败时的行为：网页缺失返回 NOT_FOUND 统一结构，不返回空白页。
+        """
+        if not login_html:  # 文件缺失
+            return _json_result(fail("NOT_FOUND", "登录页资源缺失"), 404)  # 统一失败
+        return HTMLResponse(content=login_html)  # 返回登录页
+
+    @app.get("/console")  # 控制台页（需登录门禁）
+    async def console_page(request: Request):  # 校验会话后返回控制台
+        """
+        入参：request（携带会话 Cookie）。
+        出参：有会话返回控制台 HTML；无会话重定向到登录页。
+        失败时的行为：网页缺失返回统一结构失败；未登录不泄露控制台内容。
+        """
+        if not is_ok(_session(request)):  # 未登录
+            return RedirectResponse(url="/login", status_code=302)  # 重定向登录
+        if not console_html:  # 文件缺失
+            return _json_result(fail("NOT_FOUND", "控制台资源缺失"), 404)  # 统一失败
+        return HTMLResponse(content=console_html)  # 返回控制台
+
+    @app.post(prefix + "/auth/register")  # 注册（手机号+密码）
+    async def register(request: Request):  # 用户注册
+        """
+        入参：request（body 含 phone/password/confirm，可选 name）。
+        出参：JSONResponse 统一结构；成功 data 含脱敏手机号与默认角色。
+        失败时的行为：格式错/密码过短/两次不一致/手机号重复均返回对应失败结构。
+        """
+        try:  # 解析请求体
+            body = await _body(request)  # 复用 JSON 解析
+        except ValueError as exc:  # 非法请求体
+            return _json_result(fail("INVALID_REQUEST", str(exc)), 400)  # 统一失败
+        result = auth.register(body.get("phone"), body.get("password"), body.get("confirm"), body.get("name"))  # 注册
+        return _json_result(result)  # 输出统一结构
+
+    @app.post(prefix + "/auth/login")  # 登录（手机号+密码）
+    async def login(request: Request):  # 用户登录
+        """
+        入参：request（body 含 phone/password，可选 remember）。
+        出参：JSONResponse 统一结构；成功时 Set-Cookie 写入会话。
+        失败时的行为：账号密码不匹配返回 AUTH_BAD_CREDENTIALS，不签发会话。
+        """
+        try:  # 解析请求体
+            body = await _body(request)  # 复用 JSON 解析
+        except ValueError as exc:  # 非法请求体
+            return _json_result(fail("INVALID_REQUEST", str(exc)), 400)  # 统一失败
+        result = auth.login(body.get("phone"), body.get("password"), remember=bool(body.get("remember", False)))  # 登录
+        if not is_ok(result):  # 登录失败
+            return _json_result(result)  # 返回失败结构，不设置 Cookie
+        response = _json_result(result)  # 构造成功响应
+        max_age = int(result["data"]["expires_in"])  # 会话有效期
+        response.set_cookie(auth.cookie, result["data"]["token"], max_age=max_age, httponly=True, samesite="lax", path="/")  # HttpOnly Cookie 防脚本窃取
+        return response  # 返回带 Cookie 的响应
+
+    @app.post(prefix + "/auth/logout")  # 退出登录
+    async def logout(request: Request):  # 清除会话
+        """
+        入参：request（携带会话 Cookie）。
+        出参：JSONResponse 统一结构，并清除 Cookie。
+        失败时的行为：无会话也返回成功，幂等退出。
+        """
+        result = auth.logout(request.cookies.get(auth.cookie, ""))  # 退出并留痕
+        response = _json_result(result)  # 构造响应
+        response.delete_cookie(auth.cookie, path="/")  # 清除 Cookie
+        return response  # 返回响应
+
+    @app.get(prefix + "/auth/me")  # 当前会话身份
+    async def me(request: Request):  # 查询登录态
+        """
+        入参：request（携带会话 Cookie）。
+        出参：JSONResponse 统一结构；成功 data 含 actor/role/exp。
+        失败时的行为：无会话返回 UNAUTHENTICATED，控制台据此跳转登录页。
+        """
+        return _json_result(_session(request))  # 返回会话校验结果
+
+    @app.get(prefix + "/admin/users")  # 管理员：所有用户列表
+    async def admin_users(request: Request):  # 查看全部用户概况
+        """
+        入参：request（携带管理员会话 Cookie）。
+        出参：JSONResponse 统一结构；data 含 users 列表（脱敏手机号/姓名/账户类型/提问数/活跃时间）。
+        失败时的行为：未登录返回 UNAUTHENTICATED，非管理员返回 FORBIDDEN 并留痕，绝不泄漏用户数据。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        return _json_result(auth.list_users(session["data"]))  # 管理员门禁在 auth 层
+
+    @app.post(prefix + "/admin/user-requests")  # 管理员：指定用户的求助记录
+    async def admin_user_requests(request: Request):  # 查看某用户求助概况
+        """
+        入参：request（管理员会话 Cookie + body 含 name）。
+        出参：JSONResponse 统一结构；data 含 name/ask_count/questions。
+        失败时的行为：非管理员拒绝并留痕；姓名非法返回 NOT_FOUND；不回传手机号。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        try:  # 解析请求体
+            body = await _body(request)  # 复用 JSON 解析
+        except ValueError as exc:  # 非法请求体
+            return _json_result(fail("INVALID_REQUEST", str(exc)), 400)  # 统一失败
+        return _json_result(auth.user_requests(session["data"], body.get("name")))  # 管理员门禁在 auth 层
+
+    @app.post(prefix + "/help/submit")  # 用户提交求助
+    async def help_submit(request: Request):  # 保存用户主动求助内容
+        """
+        入参：request（登录会话 Cookie + body 含 content，可选 category）。
+        出参：JSONResponse 统一结构；成功 data 含求助编号与状态。
+        失败时的行为：未登录或内容为空返回对应失败结构，不保存半截内容。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        try:  # 解析请求体
+            body = await _body(request)  # 复用 JSON 解析
+        except ValueError as exc:  # 非法请求体
+            return _json_result(fail("INVALID_REQUEST", str(exc)), 400)  # 统一失败
+        result = help_requests.submit(session["data"], body.get("content"), body.get("category"))  # 完整保存求助内容
+        if is_ok(result):  # 求助提交成功才计入用户求助概况
+            auth.record_activity(session["data"].get("actor", ""), str(body.get("content") or ""))  # 同步管理员概况
+        return _json_result(result)  # 输出统一结构
+
+    @app.get(prefix + "/help/mine")  # 当前用户求助列表
+    async def help_mine(request: Request):  # 仅返回本人提交的求助
+        """
+        入参：request（登录会话 Cookie）。
+        出参：JSONResponse 统一结构；data 含 items（完整内容与状态）。
+        失败时的行为：未登录拒绝；他人求助绝不返回。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        return _json_result(help_requests.my_requests(session["data"]))  # 按账户标识隔离
+
+    @app.get(prefix + "/admin/help-requests")  # 管理员：全部求助内容
+    async def admin_help_requests(request: Request):  # 查看全部或指定用户的求助
+        """
+        入参：request（管理员会话 Cookie，可选 name 查询参数）。
+        出参：JSONResponse 统一结构；data 含 items（含提交人姓名与完整内容）。
+        失败时的行为：非管理员拒绝并留痕，不返回任何求助内容。
+        """
+        session = _session(request)  # 解析会话
+        if not is_ok(session):  # 未登录
+            return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+        name = str(request.query_params.get("name") or "")  # 可选姓名过滤
+        return _json_result(help_requests.admin_requests(session["data"], name or None))  # 管理员门禁在求助层
 
     @app.get(prefix + "/status")  # 系统状态
     async def status(request: Request):  # 查看试点状态
@@ -434,5 +609,92 @@ def create_app(service, config):  # 创建绑定具体服务的 FastAPI 应用
         失败时的行为：缺参、目标受保护或写入失败时返回失败结构；每步留痕。
         """
         return await _post(request, prefix + "/saas/users/remove")  # 复用处理
+
+    # 控制台动作代理：前端只提交业务动作名与参数，内部路由与请求方法由服务端白名单映射，前端不暴露任何接口路径。
+    ACTION_MAP = {  # 动作名 -> (内部 HTTP 方法, 内部路径, GET 参数白名单)
+        "health": ("GET", health_path, ()),  # 健康检查
+        "status": ("GET", prefix + "/status", ()),  # 系统状态
+        "model_status": ("GET", prefix + "/model/status", ()),  # 模型状态
+        "cycle": ("POST", prefix + "/cycle", None),  # 采集识别周期
+        "tickets": ("GET", prefix + "/tickets", ()),  # 工单清单
+        "repairs": ("GET", prefix + "/repairs", ()),  # 修复队列
+        "audit": ("GET", prefix + "/audit", ("biz_id",)),  # 审计链
+        "handoff_confirm": ("POST", prefix + "/handoff/confirm", None),  # 接手确认
+        "contact_confirm": ("POST", prefix + "/contact/confirm", None),  # 人工确认联系
+        "contact": ("POST", prefix + "/contact", None),  # 联系学生
+        "signoff": ("POST", prefix + "/signoff", None),  # 专业签核
+        "retrospective": ("POST", prefix + "/retrospective", None),  # 复盘记录
+        "pilot_resume": ("POST", prefix + "/pilot/resume", None),  # 恢复试点
+        "suggestions_review": ("POST", prefix + "/suggestions/review", None),  # 建议安全审查
+        "ask": ("GET", prefix + "/ask", ("question",)),  # 智能问答
+        "knowledge_graph": ("GET", prefix + "/knowledge/graph", ()),  # 图谱统计
+        "knowledge_query": ("GET", prefix + "/knowledge/query", ("keyword",)),  # 图谱检索
+        "rag_query": ("GET", prefix + "/rag/query", ("query",)),  # 规则检索
+        "wiki_list": ("GET", prefix + "/wiki/list", ("keyword",)),  # 知识条目
+        "wiki_detail": ("GET", prefix + "/wiki/detail", ("node_id",)),  # 条目详情
+        "saas_tenants": ("GET", prefix + "/saas/tenants", ()),  # 可见租户
+        "saas_users": ("GET", prefix + "/saas/users", ("tenant",)),  # 可见用户
+        "saas_assign": ("POST", prefix + "/saas/users/assign", None),  # 分配用户
+        "saas_tier": ("POST", prefix + "/saas/users/tier", None),  # 调整层级
+        "saas_remove": ("POST", prefix + "/saas/users/remove", None),  # 移除用户
+    }
+
+    @app.post(prefix + "/console/action")  # 控制台统一动作代理
+    async def console_action(request: Request):  # 业务动作 -> 内部路由白名单分发
+        """
+        入参：request（body 含 action 业务动作名与 params 参数对象）。
+        出参：JSONResponse 统一结构，与直接调用业务接口一致。
+        失败时的行为：未知动作返回 NOT_FOUND；请求体非法返回 400；权限与红线沿用各业务接口门禁。
+        """
+        actor, role = _identity(request)  # 取身份，沿用 X-Actor / X-Role 门禁
+        try:  # 解析请求体
+            body = await _body(request)  # 复用 JSON 解析
+        except ValueError as exc:  # 非法请求体
+            return _json_result(fail("INVALID_REQUEST", str(exc)), 400)  # 统一失败
+        action = str(body.get("action") or "")  # 业务动作名
+        params = body.get("params")  # 参数对象
+        if not isinstance(params, dict):  # 参数非对象时按空处理
+            params = {}  # 降级为空对象，不猜测意图
+        session_actions = ("admin_users", "admin_user_requests", "help_submit", "help_mine", "admin_help_requests", "library_search", "library_detail")  # 仅凭会话判定的动作
+        if action in session_actions:  # 管理员与求助动作：不读业务身份头，避免前端接触内部身份字段
+            session = _session(request)  # 解析会话 Cookie
+            if not is_ok(session):  # 未登录
+                return _json_result(fail("UNAUTHENTICATED", "请先登录"), 401)  # 统一失败
+            if action == "admin_users":  # 用户列表
+                return _json_result(auth.list_users(session["data"]))  # 管理员门禁在 auth 层
+            if action == "admin_user_requests":  # 指定用户求助概况
+                return _json_result(auth.user_requests(session["data"], params.get("name")))  # 管理员门禁在 auth 层
+            if action == "help_submit":  # 用户提交求助
+                result = help_requests.submit(session["data"], params.get("content"), params.get("category"))  # 完整保存
+                if is_ok(result):  # 提交成功才同步求助概况
+                    auth.record_activity(session["data"].get("actor", ""), str(params.get("content") or ""))  # 按姓名计数
+                return _json_result(result)  # 输出统一结构
+            if action == "help_mine":  # 当前用户求助
+                return _json_result(help_requests.my_requests(session["data"]))  # 严格按账户隔离
+            if action == "library_search":  # 学习知识库检索
+                return _json_result(library.search(session["data"], params.get("keyword"), params.get("category")))  # 关键词与分类过滤
+            if action == "library_detail":  # 学习知识库详情
+                return _json_result(library.detail(session["data"], params.get("id")))  # 按文章编号取全文
+            return _json_result(help_requests.admin_requests(session["data"], params.get("name")))  # 管理员全部求助
+        mapped = ACTION_MAP.get(action)  # 白名单查找，绝不路由到任意内部路径
+        if not mapped:  # 未知动作
+            return _json_result(fail("NOT_FOUND", "未知操作"), 404)  # 统一失败
+        method, path, allowed = mapped  # 解包内部方法、路径与 GET 参数白名单
+        if method == "GET":  # 只读类动作
+            query = {}  # 组装查询参数
+            for key in allowed:  # 仅透传白名单内的参数
+                value = params.get(key)  # 取值
+                if value not in (None, ""):  # 忽略空值
+                    query[key] = value  # 写入查询参数
+            result = _dispatch_get(service, config, path, query, actor, role)  # 复用既有分发与门禁
+        else:  # 写入类动作
+            result = _dispatch_post(service, config, path, params, actor, role)  # 复用既有分发与门禁
+        if action == "ask" and is_ok(result):  # 问答成功后才记录求助概况，按姓名归属不落手机号
+            session = _session(request)  # 解析会话
+            if is_ok(session):  # 仅有效会话计数
+                auth.record_activity(session["data"].get("actor", ""), str(params.get("question") or ""))  # 记录一次提问
+        code = (result.get("error") or {}).get("code") if isinstance(result, dict) else None  # 取错误码
+        status = 404 if code == "NOT_FOUND" else 200  # 业务失败仍用 200
+        return _json_result(result, status)  # 输出统一结构
 
     return app  # 返回应用对象，由 server.py 交给 uvicorn
